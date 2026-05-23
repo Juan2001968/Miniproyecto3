@@ -1,0 +1,1470 @@
+
+<!DOCTYPE html>
+
+
+<html lang="es" data-content_root="../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Fase 2 — Preprocesamiento Sartorius (letterbox 512x512 + albumentations) &#8212; Segmentación de células e interpretación de texto</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-thebe.css?v=4fa983c6" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="../../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="../../_static/documentation_options.js?v=78d55cf8"></script>
+    <script src="../../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>let toggleHintShow = 'Haz clic para mostrar';</script>
+    <script>let toggleHintHide = 'Haz clic para ocultar';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../../_static/togglebutton.js?v=b8b12719"></script>
+    <script src="../../_static/translations.js?v=d190bf04"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../_static/design-tabs.js?v=f930bc37"></script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script async="async" src="../../_static/sphinx-thebe.js?v=c100c467"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'notebooks/segmentation/02_preprocesamiento_sartorius';</script>
+    <link rel="index" title="Índice" href="../../genindex.html" />
+    <link rel="search" title="Búsqueda" href="../../search.html" />
+    <link rel="next" title="Decisiones técnicas para Fase 3 — U-Net++ + Watershed (primer modelo)" href="../../results/segmentation/decisiones_fase3.html" />
+    <link rel="prev" title="Decisiones técnicas para Fase 2 — Segmentación Sartorius" href="../../results/segmentation/decisiones_fase2.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="es"/>
+  <meta name="docsearch:version" content="" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Saltar al contenido principal</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Volver arriba</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Advertencia de versión"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../intro.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">Segmentación de células e interpretación de texto</p>
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Búsqueda" aria-label="Búsqueda" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Búsqueda</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../../intro.html">
+                    Segmentación de células e interpretación de texto
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Bloque 1 — Segmentación de imágenes (Sartorius)</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="01_eda_sartorius.html">1. EDA del dataset Sartorius</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../results/segmentation/decisiones_fase2.html">2. Decisiones de preprocesamiento</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">3. Pipeline de preprocesamiento</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../results/segmentation/decisiones_fase3.html">4. Decisiones de modelado</a></li>
+<li class="toctree-l1"><a class="reference internal" href="03_unetpp_watershed.html">5. Modelo 1 — U-Net++ + Watershed</a></li>
+<li class="toctree-l1"><a class="reference internal" href="04_maskrcnn_resnet50fpn.html">6. Modelo 2 — Mask R-CNN (ResNet50-FPN)</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-launch-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Launch interactive content">
+    <i class="fas fa-rocket"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://colab.research.google.com/github/USUARIO/Proyecto3_deep/blob/main/notebooks/segmentation/02_preprocesamiento_sartorius.ipynb" target="_blank"
+   class="btn btn-sm dropdown-item"
+   title="Launch on Colab"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  
+    <img alt="Colab logo" src="../../_static/images/logo_colab.png">
+  </span>
+<span class="btn__text-container">Colab</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/USUARIO/Proyecto3_deep" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Repositorio de origen"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/USUARIO/Proyecto3_deep/issues/new?title=Issue%20on%20page%20%2Fnotebooks/segmentation/02_preprocesamiento_sartorius.html&body=Your%20issue%20content%20here." target="_blank"
+   class="btn btn-sm btn-source-issues-button dropdown-item"
+   title="Abrir un problema"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-lightbulb"></i>
+  </span>
+<span class="btn__text-container">Open issue</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Descarga esta pagina">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="../../_sources/notebooks/segmentation/02_preprocesamiento_sartorius.ipynb" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Descargar archivo fuente"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.ipynb</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Imprimir en PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Modo de pantalla completa"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Tema" data-bs-title="Tema"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Claro"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Oscuro"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="Sistema"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Búsqueda" aria-label="Búsqueda" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Fase 2 — Preprocesamiento Sartorius (letterbox 512x512 + albumentations)</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contenido </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#objetivos">Objetivos</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#imports-y-configuracion">1. Imports y configuración</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#cargar-metadata-del-eda">2. Cargar metadata del EDA</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#filtrado-de-outliers">3. Filtrado de outliers</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#split-estratificado-70-15-15">4. Split estratificado 70/15/15</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#estadisticas-de-normalizacion-sobre-train-unicamente">5. Estadísticas de normalización (sobre TRAIN únicamente)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#funciones-de-utilidad">6. Funciones de utilidad</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#rle-decode">6.1 <code class="docutils literal notranslate"><span class="pre">rle_decode</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#letterbox">6.2 <code class="docutils literal notranslate"><span class="pre">letterbox</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pipelines-de-augmentacion">7. Pipelines de augmentación</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#train-transforms">7.1 <code class="docutils literal notranslate"><span class="pre">train_transforms</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#eval-transforms-val-test">7.2 <code class="docutils literal notranslate"><span class="pre">eval_transforms</span></code> (val/test)</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#clase-sartoriusdataset">8. Clase <code class="docutils literal notranslate"><span class="pre">SartoriusDataset</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#demo-augmentacion-visual">9. Demo augmentación visual</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#demo-dataset-dataloader">10. Demo Dataset + DataLoader</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#comparacion-visual-end-to-end">11. Comparación visual end-to-end</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#resumen-y-artefactos-guardados">12. Resumen y artefactos guardados</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="fase-2-preprocesamiento-sartorius-letterbox-512x512-albumentations">
+<h1>Fase 2 — Preprocesamiento Sartorius (letterbox 512x512 + albumentations)<a class="headerlink" href="#fase-2-preprocesamiento-sartorius-letterbox-512x512-albumentations" title="Link to this heading">#</a></h1>
+<p><strong>Seccion 11.20.5.2 del libro de referencia (Dr. Lihki Rubio).</strong></p>
+<section id="objetivos">
+<h2>Objetivos<a class="headerlink" href="#objetivos" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>Filtrar anotaciones degeneradas (<code class="docutils literal notranslate"><span class="pre">mask_area</span> <span class="pre">&lt;</span> <span class="pre">50</span> <span class="pre">px2</span></code>) y registrar el impacto del filtro.</p></li>
+<li><p>Construir splits <strong>train/val/test = 70/15/15</strong> estratificados por <code class="docutils literal notranslate"><span class="pre">cell_type</span></code> con semilla 42.</p></li>
+<li><p>Calcular estadisticas de normalizacion (mean/std) <strong>solo sobre train</strong>, y guardarlas a disco.</p></li>
+<li><p>Definir las <strong>funciones reutilizables</strong> del pipeline: <code class="docutils literal notranslate"><span class="pre">rle_decode</span></code>, <code class="docutils literal notranslate"><span class="pre">letterbox</span></code>, <code class="docutils literal notranslate"><span class="pre">build_transforms</span></code>, <code class="docutils literal notranslate"><span class="pre">SartoriusDataset</span></code>, <code class="docutils literal notranslate"><span class="pre">collate_fn</span></code>.</p></li>
+<li><p>Demostrar el pipeline end-to-end con figuras de verificacion (augmentations + comparativa).</p></li>
+</ul>
+<blockquote>
+<div><p><strong>Importante.</strong> Las funciones de este notebook (<code class="docutils literal notranslate"><span class="pre">rle_decode</span></code>, <code class="docutils literal notranslate"><span class="pre">letterbox</span></code>, <code class="docutils literal notranslate"><span class="pre">SartoriusDataset</span></code>, <code class="docutils literal notranslate"><span class="pre">build_transforms</span></code>) se copiaran tal cual a los notebooks de modelos (Fase 3+). <strong>Este notebook es la fuente de verdad</strong> — si se modifica algo aqui, hay que replicarlo en los demas.</p>
+</div></blockquote>
+</section>
+<section id="imports-y-configuracion">
+<h2>1. Imports y configuración<a class="headerlink" href="#imports-y-configuracion" title="Link to this heading">#</a></h2>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">cv2</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">seaborn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sns</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">torch.utils.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">Dataset</span><span class="p">,</span> <span class="n">DataLoader</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">albumentations</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">A</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">train_test_split</span>
+
+<span class="n">warnings</span><span class="o">.</span><span class="n">filterwarnings</span><span class="p">(</span><span class="s1">&#39;ignore&#39;</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_find_project_root</span><span class="p">(</span><span class="n">start</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">parent</span> <span class="ow">in</span> <span class="p">[</span><span class="n">start</span><span class="p">,</span> <span class="o">*</span><span class="n">start</span><span class="o">.</span><span class="n">parents</span><span class="p">]:</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">parent</span> <span class="o">/</span> <span class="s1">&#39;requirements.txt&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+            <span class="k">return</span> <span class="n">parent</span>
+    <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="s1">&#39;No se encontró requirements.txt subiendo desde &#39;</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">start</span><span class="p">))</span>
+
+<span class="n">PROJECT_ROOT</span> <span class="o">=</span> <span class="n">_find_project_root</span><span class="p">(</span><span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">())</span>
+<span class="n">DATA_RAW</span> <span class="o">=</span> <span class="n">PROJECT_ROOT</span> <span class="o">/</span> <span class="s1">&#39;data&#39;</span> <span class="o">/</span> <span class="s1">&#39;sartorius&#39;</span> <span class="o">/</span> <span class="s1">&#39;raw&#39;</span>
+<span class="n">DATA_PROCESSED</span> <span class="o">=</span> <span class="n">PROJECT_ROOT</span> <span class="o">/</span> <span class="s1">&#39;data&#39;</span> <span class="o">/</span> <span class="s1">&#39;sartorius&#39;</span> <span class="o">/</span> <span class="s1">&#39;processed&#39;</span>
+<span class="n">RESULTS</span> <span class="o">=</span> <span class="n">PROJECT_ROOT</span> <span class="o">/</span> <span class="s1">&#39;results&#39;</span> <span class="o">/</span> <span class="s1">&#39;segmentation&#39;</span>
+<span class="n">FIGURES</span> <span class="o">=</span> <span class="n">PROJECT_ROOT</span> <span class="o">/</span> <span class="s1">&#39;figures&#39;</span> <span class="o">/</span> <span class="s1">&#39;segmentation&#39;</span>
+<span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="p">(</span><span class="n">DATA_PROCESSED</span><span class="p">,</span> <span class="n">RESULTS</span><span class="p">,</span> <span class="n">FIGURES</span><span class="p">):</span>
+    <span class="n">p</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+<span class="n">TARGET_SIZE</span> <span class="o">=</span> <span class="mi">512</span>
+<span class="n">MASK_AREA_THRESHOLD</span> <span class="o">=</span> <span class="mi">50</span>
+<span class="n">SEED</span> <span class="o">=</span> <span class="mi">42</span>
+<span class="n">CELL_TYPE_TO_ID</span> <span class="o">=</span> <span class="p">{</span><span class="s1">&#39;shsy5y&#39;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">&#39;cort&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">&#39;astro&#39;</span><span class="p">:</span> <span class="mi">2</span><span class="p">}</span>
+<span class="n">ID_TO_CELL_TYPE</span> <span class="o">=</span> <span class="p">{</span><span class="n">v</span><span class="p">:</span> <span class="n">k</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">CELL_TYPE_TO_ID</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+
+<span class="n">sns</span><span class="o">.</span><span class="n">set_style</span><span class="p">(</span><span class="s1">&#39;darkgrid&#39;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">rcParams</span><span class="o">.</span><span class="n">update</span><span class="p">({</span><span class="s1">&#39;font.size&#39;</span><span class="p">:</span> <span class="mi">13</span><span class="p">})</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;torch          = </span><span class="si">{</span><span class="n">torch</span><span class="o">.</span><span class="n">__version__</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;albumentations = </span><span class="si">{</span><span class="n">A</span><span class="o">.</span><span class="n">__version__</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;cv2            = </span><span class="si">{</span><span class="n">cv2</span><span class="o">.</span><span class="n">__version__</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;PROJECT_ROOT   = </span><span class="si">{</span><span class="n">PROJECT_ROOT</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;DATA_RAW       = </span><span class="si">{</span><span class="n">DATA_RAW</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;DATA_PROCESSED = </span><span class="si">{</span><span class="n">DATA_PROCESSED</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;TARGET_SIZE    = </span><span class="si">{</span><span class="n">TARGET_SIZE</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;CELL_TYPE_TO_ID = </span><span class="si">{</span><span class="n">CELL_TYPE_TO_ID</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>torch          = 2.12.0+cpu
+albumentations = 2.0.8
+cv2            = 4.13.0
+PROJECT_ROOT   = c:\Users\juana\Proyecto3_deep
+DATA_RAW       = c:\Users\juana\Proyecto3_deep\data\sartorius\raw
+DATA_PROCESSED = c:\Users\juana\Proyecto3_deep\data\sartorius\processed
+TARGET_SIZE    = 512
+CELL_TYPE_TO_ID = {&#39;shsy5y&#39;: 0, &#39;cort&#39;: 1, &#39;astro&#39;: 2}
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="cargar-metadata-del-eda">
+<h2>2. Cargar metadata del EDA<a class="headerlink" href="#cargar-metadata-del-eda" title="Link to this heading">#</a></h2>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">agg_df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">RESULTS</span> <span class="o">/</span> <span class="s1">&#39;eda_agg_by_image.csv&#39;</span><span class="p">)</span>
+<span class="n">full_df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">RESULTS</span> <span class="o">/</span> <span class="s1">&#39;eda_annotations_full.csv&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;agg_df  : </span><span class="si">{</span><span class="n">agg_df</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s1">   (1 fila por imagen)&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;full_df : </span><span class="si">{</span><span class="n">full_df</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s1">  (1 fila por anotación)&#39;</span><span class="p">)</span>
+<span class="n">agg_df</span><span class="o">.</span><span class="n">head</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>agg_df  : (606, 11)   (1 fila por imagen)
+full_df : (73585, 10)  (1 fila por anotación)
+</pre></div>
+</div>
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>id</th>
+      <th>cell_type</th>
+      <th>height</th>
+      <th>width</th>
+      <th>num_cells</th>
+      <th>total_mask_area</th>
+      <th>mean_cell_area</th>
+      <th>median_cell_area</th>
+      <th>min_cell_area</th>
+      <th>max_cell_area</th>
+      <th>image_path</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>0030fd0e6378</td>
+      <td>shsy5y</td>
+      <td>520</td>
+      <td>704</td>
+      <td>395</td>
+      <td>113307</td>
+      <td>286.853165</td>
+      <td>268.0</td>
+      <td>46</td>
+      <td>757</td>
+      <td>c:\Users\juana\Proyecto3_deep\data\sartorius\r...</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>0140b3c8f445</td>
+      <td>astro</td>
+      <td>520</td>
+      <td>704</td>
+      <td>108</td>
+      <td>86735</td>
+      <td>803.101852</td>
+      <td>675.0</td>
+      <td>138</td>
+      <td>7126</td>
+      <td>c:\Users\juana\Proyecto3_deep\data\sartorius\r...</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>01ae5a43a2ab</td>
+      <td>cort</td>
+      <td>520</td>
+      <td>704</td>
+      <td>36</td>
+      <td>11382</td>
+      <td>316.166667</td>
+      <td>311.0</td>
+      <td>149</td>
+      <td>522</td>
+      <td>c:\Users\juana\Proyecto3_deep\data\sartorius\r...</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>026b3c2c4b32</td>
+      <td>cort</td>
+      <td>520</td>
+      <td>704</td>
+      <td>42</td>
+      <td>7660</td>
+      <td>182.380952</td>
+      <td>173.5</td>
+      <td>84</td>
+      <td>355</td>
+      <td>c:\Users\juana\Proyecto3_deep\data\sartorius\r...</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>029e5b3b89c7</td>
+      <td>cort</td>
+      <td>520</td>
+      <td>704</td>
+      <td>34</td>
+      <td>5753</td>
+      <td>169.205882</td>
+      <td>163.5</td>
+      <td>107</td>
+      <td>277</td>
+      <td>c:\Users\juana\Proyecto3_deep\data\sartorius\r...</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+</section>
+<section id="filtrado-de-outliers">
+<h2>3. Filtrado de outliers<a class="headerlink" href="#filtrado-de-outliers" title="Link to this heading">#</a></h2>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Conteo de anotaciones por debajo del umbral, global y por cell_type</span>
+<span class="n">below</span> <span class="o">=</span> <span class="n">full_df</span><span class="p">[</span><span class="n">full_df</span><span class="p">[</span><span class="s1">&#39;mask_area&#39;</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">MASK_AREA_THRESHOLD</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;Anotaciones con mask_area &lt; </span><span class="si">{</span><span class="n">MASK_AREA_THRESHOLD</span><span class="si">}</span><span class="s1">: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">below</span><span class="p">)</span><span class="si">}</span><span class="s1"> de </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">full_df</span><span class="p">)</span><span class="si">}</span><span class="s1"> (</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">below</span><span class="p">)</span><span class="o">/</span><span class="nb">len</span><span class="p">(</span><span class="n">full_df</span><span class="p">)</span><span class="o">*</span><span class="mi">100</span><span class="si">:</span><span class="s1">.2f</span><span class="si">}</span><span class="s1">%)&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">&#39;</span><span class="se">\n</span><span class="s1">Desglose por cell_type:&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">below</span><span class="p">[</span><span class="s1">&#39;cell_type&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">&#39;</span><span class="se">\n</span><span class="s1">Total de anotaciones por cell_type ANTES del filtro:&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">full_df</span><span class="p">[</span><span class="s1">&#39;cell_type&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">())</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Anotaciones con mask_area &lt; 50: 558 de 73585 (0.76%)
+
+Desglose por cell_type:
+cell_type
+shsy5y    507
+cort       43
+astro       8
+Name: count, dtype: int64
+
+Total de anotaciones por cell_type ANTES del filtro:
+cell_type
+shsy5y    52286
+cort      10777
+astro     10522
+Name: count, dtype: int64
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">full_df_filtered</span> <span class="o">=</span> <span class="n">full_df</span><span class="p">[</span><span class="n">full_df</span><span class="p">[</span><span class="s1">&#39;mask_area&#39;</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">MASK_AREA_THRESHOLD</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;Anotaciones DESPUÉS del filtro: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">full_df_filtered</span><span class="p">)</span><span class="si">}</span><span class="s1"> (eliminadas: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">full_df</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="n">full_df_filtered</span><span class="p">)</span><span class="si">}</span><span class="s1">)&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">&#39;</span><span class="se">\n</span><span class="s1">Desglose por cell_type tras el filtro:&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">full_df_filtered</span><span class="p">[</span><span class="s1">&#39;cell_type&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">())</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Anotaciones DESPUÉS del filtro: 73027 (eliminadas: 558)
+
+Desglose por cell_type tras el filtro:
+cell_type
+shsy5y    51779
+cort      10734
+astro     10514
+Name: count, dtype: int64
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Recalcular num_cells por imagen y refrescar agg_df</span>
+<span class="n">num_cells_after</span> <span class="o">=</span> <span class="n">full_df_filtered</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s1">&#39;id&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">size</span><span class="p">()</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s1">&#39;num_cells_filtered&#39;</span><span class="p">)</span>
+<span class="n">agg_df</span> <span class="o">=</span> <span class="n">agg_df</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">num_cells_after</span><span class="p">,</span> <span class="n">left_on</span><span class="o">=</span><span class="s1">&#39;id&#39;</span><span class="p">,</span> <span class="n">right_index</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">how</span><span class="o">=</span><span class="s1">&#39;left&#39;</span><span class="p">)</span>
+<span class="n">agg_df</span><span class="p">[</span><span class="s1">&#39;num_cells_filtered&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">agg_df</span><span class="p">[</span><span class="s1">&#39;num_cells_filtered&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s1">&#39;Imágenes que perdieron células:&#39;</span><span class="p">)</span>
+<span class="n">lost</span> <span class="o">=</span> <span class="n">agg_df</span><span class="p">[</span><span class="n">agg_df</span><span class="p">[</span><span class="s1">&#39;num_cells_filtered&#39;</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">agg_df</span><span class="p">[</span><span class="s1">&#39;num_cells&#39;</span><span class="p">]]</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;  Total: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">lost</span><span class="p">)</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;  Promedio de células perdidas: </span><span class="si">{</span><span class="p">(</span><span class="n">lost</span><span class="p">[</span><span class="s2">&quot;num_cells&quot;</span><span class="p">]</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">lost</span><span class="p">[</span><span class="s2">&quot;num_cells_filtered&quot;</span><span class="p">])</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s1">.2f</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+
+<span class="n">low_cell_imgs</span> <span class="o">=</span> <span class="n">agg_df</span><span class="p">[</span><span class="n">agg_df</span><span class="p">[</span><span class="s1">&#39;num_cells_filtered&#39;</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="mi">3</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;</span><span class="se">\n</span><span class="s1">Imágenes con ≤3 células tras filtro: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">low_cell_imgs</span><span class="p">)</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">low_cell_imgs</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">low_cell_imgs</span><span class="p">[[</span><span class="s1">&#39;id&#39;</span><span class="p">,</span> <span class="s1">&#39;cell_type&#39;</span><span class="p">,</span> <span class="s1">&#39;num_cells&#39;</span><span class="p">,</span> <span class="s1">&#39;num_cells_filtered&#39;</span><span class="p">]])</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Imágenes que perdieron células:
+  Total: 127
+  Promedio de células perdidas: 4.39
+
+Imágenes con ≤3 células tras filtro: 0
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="split-estratificado-70-15-15">
+<h2>4. Split estratificado 70/15/15<a class="headerlink" href="#split-estratificado-70-15-15" title="Link to this heading">#</a></h2>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">image_ids</span> <span class="o">=</span> <span class="n">agg_df</span><span class="p">[</span><span class="s1">&#39;id&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">values</span>
+<span class="n">cell_types</span> <span class="o">=</span> <span class="n">agg_df</span><span class="p">[</span><span class="s1">&#39;cell_type&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">values</span>
+
+<span class="c1"># Paso 1: 70 / 30</span>
+<span class="n">train_ids</span><span class="p">,</span> <span class="n">temp_ids</span><span class="p">,</span> <span class="n">train_ct</span><span class="p">,</span> <span class="n">temp_ct</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span>
+    <span class="n">image_ids</span><span class="p">,</span> <span class="n">cell_types</span><span class="p">,</span>
+    <span class="n">test_size</span><span class="o">=</span><span class="mf">0.30</span><span class="p">,</span>
+    <span class="n">stratify</span><span class="o">=</span><span class="n">cell_types</span><span class="p">,</span>
+    <span class="n">random_state</span><span class="o">=</span><span class="n">SEED</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="c1"># Paso 2: 30 → 15 / 15  (test_size = 0.5 sobre el remanente)</span>
+<span class="n">val_ids</span><span class="p">,</span> <span class="n">test_ids</span><span class="p">,</span> <span class="n">val_ct</span><span class="p">,</span> <span class="n">test_ct</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span>
+    <span class="n">temp_ids</span><span class="p">,</span> <span class="n">temp_ct</span><span class="p">,</span>
+    <span class="n">test_size</span><span class="o">=</span><span class="mf">0.50</span><span class="p">,</span>
+    <span class="n">stratify</span><span class="o">=</span><span class="n">temp_ct</span><span class="p">,</span>
+    <span class="n">random_state</span><span class="o">=</span><span class="n">SEED</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">split_map</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="p">{</span><span class="n">i</span><span class="p">:</span> <span class="s1">&#39;train&#39;</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">train_ids</span><span class="p">},</span>
+             <span class="o">**</span><span class="p">{</span><span class="n">i</span><span class="p">:</span> <span class="s1">&#39;val&#39;</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">val_ids</span><span class="p">},</span>
+             <span class="o">**</span><span class="p">{</span><span class="n">i</span><span class="p">:</span> <span class="s1">&#39;test&#39;</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">test_ids</span><span class="p">}}</span>
+<span class="n">agg_df</span><span class="p">[</span><span class="s1">&#39;split&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">agg_df</span><span class="p">[</span><span class="s1">&#39;id&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">split_map</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s1">&#39;Conteo por split:&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">agg_df</span><span class="p">[</span><span class="s1">&#39;split&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">&#39;</span><span class="se">\n</span><span class="s1">Tabla pivot split × cell_type:&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">crosstab</span><span class="p">(</span><span class="n">agg_df</span><span class="p">[</span><span class="s1">&#39;split&#39;</span><span class="p">],</span> <span class="n">agg_df</span><span class="p">[</span><span class="s1">&#39;cell_type&#39;</span><span class="p">],</span> <span class="n">margins</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Conteo por split:
+split
+train    424
+val       91
+test      91
+Name: count, dtype: int64
+
+Tabla pivot split × cell_type:
+cell_type  astro  cort  shsy5y  All
+split                              
+test          20    48      23   91
+train         92   224     108  424
+val           19    48      24   91
+All          131   320     155  606
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">splits_path</span> <span class="o">=</span> <span class="n">DATA_PROCESSED</span> <span class="o">/</span> <span class="s1">&#39;splits.csv&#39;</span>
+<span class="n">agg_df</span><span class="p">[[</span><span class="s1">&#39;id&#39;</span><span class="p">,</span> <span class="s1">&#39;cell_type&#39;</span><span class="p">,</span> <span class="s1">&#39;split&#39;</span><span class="p">,</span> <span class="s1">&#39;num_cells&#39;</span><span class="p">,</span> <span class="s1">&#39;num_cells_filtered&#39;</span><span class="p">]]</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">splits_path</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;Splits guardados en: </span><span class="si">{</span><span class="n">splits_path</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Splits guardados en: c:\Users\juana\Proyecto3_deep\data\sartorius\processed\splits.csv
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="estadisticas-de-normalizacion-sobre-train-unicamente">
+<h2>5. Estadísticas de normalización (sobre TRAIN únicamente)<a class="headerlink" href="#estadisticas-de-normalizacion-sobre-train-unicamente" title="Link to this heading">#</a></h2>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">train_ids_list</span> <span class="o">=</span> <span class="n">agg_df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">agg_df</span><span class="p">[</span><span class="s1">&#39;split&#39;</span><span class="p">]</span> <span class="o">==</span> <span class="s1">&#39;train&#39;</span><span class="p">,</span> <span class="s1">&#39;id&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;Imágenes de train: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">train_ids_list</span><span class="p">)</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+
+<span class="c1"># Calculo de mean/std en escala [0,1]. Asumimos grayscale replicado a 3 canales,</span>
+<span class="c1"># por lo que las 3 medias coinciden (igual std). Aun asi devolvemos 3 valores por simetria</span>
+<span class="c1"># con el pipeline ImageNet.</span>
+<span class="n">n_pixels</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="n">sum_px</span> <span class="o">=</span> <span class="mf">0.0</span>
+<span class="n">sum_sq</span> <span class="o">=</span> <span class="mf">0.0</span>
+
+<span class="k">for</span> <span class="n">img_id</span> <span class="ow">in</span> <span class="n">train_ids_list</span><span class="p">:</span>
+    <span class="n">img_path</span> <span class="o">=</span> <span class="n">DATA_RAW</span> <span class="o">/</span> <span class="s1">&#39;train&#39;</span> <span class="o">/</span> <span class="sa">f</span><span class="s1">&#39;</span><span class="si">{</span><span class="n">img_id</span><span class="si">}</span><span class="s1">.png&#39;</span>
+    <span class="n">img</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">imread</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">img_path</span><span class="p">),</span> <span class="n">cv2</span><span class="o">.</span><span class="n">IMREAD_GRAYSCALE</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">img</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">continue</span>
+    <span class="n">arr</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span> <span class="o">/</span> <span class="mf">255.0</span>
+    <span class="n">n_pixels</span> <span class="o">+=</span> <span class="n">arr</span><span class="o">.</span><span class="n">size</span>
+    <span class="n">sum_px</span> <span class="o">+=</span> <span class="n">arr</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+    <span class="n">sum_sq</span> <span class="o">+=</span> <span class="p">(</span><span class="n">arr</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+
+<span class="n">mean_val</span> <span class="o">=</span> <span class="n">sum_px</span> <span class="o">/</span> <span class="n">n_pixels</span>
+<span class="n">var_val</span> <span class="o">=</span> <span class="n">sum_sq</span> <span class="o">/</span> <span class="n">n_pixels</span> <span class="o">-</span> <span class="n">mean_val</span> <span class="o">**</span> <span class="mi">2</span>
+<span class="n">std_val</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">var_val</span><span class="p">))</span>
+
+<span class="n">norm_stats</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s1">&#39;mean&#39;</span><span class="p">:</span> <span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">mean_val</span><span class="p">)]</span> <span class="o">*</span> <span class="mi">3</span><span class="p">,</span>
+    <span class="s1">&#39;std&#39;</span><span class="p">:</span> <span class="p">[</span><span class="n">std_val</span><span class="p">]</span> <span class="o">*</span> <span class="mi">3</span><span class="p">,</span>
+    <span class="s1">&#39;n_pixels&#39;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">n_pixels</span><span class="p">),</span>
+    <span class="s1">&#39;n_images_train&#39;</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">train_ids_list</span><span class="p">),</span>
+    <span class="s1">&#39;note&#39;</span><span class="p">:</span> <span class="s1">&#39;grayscale replicado a 3 canales — los 3 valores son iguales&#39;</span><span class="p">,</span>
+<span class="p">}</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;mean = </span><span class="si">{</span><span class="n">norm_stats</span><span class="p">[</span><span class="s2">&quot;mean&quot;</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s1">.5f</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;std  = </span><span class="si">{</span><span class="n">norm_stats</span><span class="p">[</span><span class="s2">&quot;std&quot;</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s1">.5f</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+
+<span class="n">norm_path</span> <span class="o">=</span> <span class="n">DATA_PROCESSED</span> <span class="o">/</span> <span class="s1">&#39;norm_stats.json&#39;</span>
+<span class="k">with</span> <span class="n">norm_path</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s1">&#39;w&#39;</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s1">&#39;utf-8&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">norm_stats</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;</span><span class="se">\n</span><span class="s1">Estadísticas guardadas en: </span><span class="si">{</span><span class="n">norm_path</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Imágenes de train: 424
+mean = 0.50182
+std  = 0.05405
+
+Estadísticas guardadas en: c:\Users\juana\Proyecto3_deep\data\sartorius\processed\norm_stats.json
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="funciones-de-utilidad">
+<h2>6. Funciones de utilidad<a class="headerlink" href="#funciones-de-utilidad" title="Link to this heading">#</a></h2>
+<section id="rle-decode">
+<h3>6.1 <code class="docutils literal notranslate"><span class="pre">rle_decode</span></code><a class="headerlink" href="#rle-decode" title="Link to this heading">#</a></h3>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">rle_decode</span><span class="p">(</span><span class="n">mask_rle</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">shape</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Decodifica una máscara en formato Run-Length Encoding (Kaggle).</span>
+
+<span class="sd">    Formato Kaggle: pares `start length` con índices 1-indexados en orden</span>
+<span class="sd">    columna-major (Fortran). Devuelve un ndarray uint8 con forma (height, width),</span>
+<span class="sd">    donde 1 = píxel de máscara y 0 = fondo.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="n">mask_rle</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
+    <span class="n">starts</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">s</span><span class="p">[</span><span class="mi">0</span><span class="p">::</span><span class="mi">2</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+    <span class="n">lengths</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">s</span><span class="p">[</span><span class="mi">1</span><span class="p">::</span><span class="mi">2</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
+    <span class="n">ends</span> <span class="o">=</span> <span class="n">starts</span> <span class="o">+</span> <span class="n">lengths</span>
+    <span class="n">height</span><span class="p">,</span> <span class="n">width</span> <span class="o">=</span> <span class="n">shape</span>
+    <span class="n">flat</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">height</span> <span class="o">*</span> <span class="n">width</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">starts</span><span class="p">,</span> <span class="n">ends</span><span class="p">):</span>
+        <span class="n">flat</span><span class="p">[</span><span class="n">start</span><span class="p">:</span><span class="n">end</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="n">flat</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">shape</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="s1">&#39;F&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="letterbox">
+<h3>6.2 <code class="docutils literal notranslate"><span class="pre">letterbox</span></code><a class="headerlink" href="#letterbox" title="Link to this heading">#</a></h3>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">letterbox</span><span class="p">(</span><span class="n">image</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">masks</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="n">target_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">512</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Resize manteniendo proporción y padding negro hasta target_size x target_size.</span>
+
+<span class="sd">    Parámetros</span>
+<span class="sd">    ----------</span>
+<span class="sd">    image  : np.ndarray (H, W, 3) uint8 — imagen RGB (grayscale ya replicado).</span>
+<span class="sd">    masks  : list[np.ndarray] — lista de máscaras binarias (H, W) uint8.</span>
+<span class="sd">    target_size : int — lado del cuadrado de salida.</span>
+
+<span class="sd">    Devuelve</span>
+<span class="sd">    --------</span>
+<span class="sd">    (image_padded, masks_padded) con shapes (target_size, target_size, 3) y</span>
+<span class="sd">    (target_size, target_size) cada máscara. La interpolación es **bilineal**</span>
+<span class="sd">    para la imagen y **nearest** para las máscaras (crítico para no romper bordes binarios).</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">h</span><span class="p">,</span> <span class="n">w</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">shape</span><span class="p">[:</span><span class="mi">2</span><span class="p">]</span>
+    <span class="n">scale</span> <span class="o">=</span> <span class="n">target_size</span> <span class="o">/</span> <span class="nb">max</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="n">w</span><span class="p">)</span>
+    <span class="n">new_w</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">w</span> <span class="o">*</span> <span class="n">scale</span><span class="p">))</span>
+    <span class="n">new_h</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">h</span> <span class="o">*</span> <span class="n">scale</span><span class="p">))</span>
+
+    <span class="n">img_resized</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">resize</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="p">(</span><span class="n">new_w</span><span class="p">,</span> <span class="n">new_h</span><span class="p">),</span> <span class="n">interpolation</span><span class="o">=</span><span class="n">cv2</span><span class="o">.</span><span class="n">INTER_LINEAR</span><span class="p">)</span>
+    <span class="n">masks_resized</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="n">cv2</span><span class="o">.</span><span class="n">resize</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="p">(</span><span class="n">new_w</span><span class="p">,</span> <span class="n">new_h</span><span class="p">),</span> <span class="n">interpolation</span><span class="o">=</span><span class="n">cv2</span><span class="o">.</span><span class="n">INTER_NEAREST</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">masks</span>
+    <span class="p">]</span>
+
+    <span class="n">pad_top</span> <span class="o">=</span> <span class="p">(</span><span class="n">target_size</span> <span class="o">-</span> <span class="n">new_h</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span>
+    <span class="n">pad_bottom</span> <span class="o">=</span> <span class="n">target_size</span> <span class="o">-</span> <span class="n">new_h</span> <span class="o">-</span> <span class="n">pad_top</span>
+    <span class="n">pad_left</span> <span class="o">=</span> <span class="p">(</span><span class="n">target_size</span> <span class="o">-</span> <span class="n">new_w</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span>
+    <span class="n">pad_right</span> <span class="o">=</span> <span class="n">target_size</span> <span class="o">-</span> <span class="n">new_w</span> <span class="o">-</span> <span class="n">pad_left</span>
+
+    <span class="n">img_padded</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">copyMakeBorder</span><span class="p">(</span>
+        <span class="n">img_resized</span><span class="p">,</span> <span class="n">pad_top</span><span class="p">,</span> <span class="n">pad_bottom</span><span class="p">,</span> <span class="n">pad_left</span><span class="p">,</span> <span class="n">pad_right</span><span class="p">,</span>
+        <span class="n">borderType</span><span class="o">=</span><span class="n">cv2</span><span class="o">.</span><span class="n">BORDER_CONSTANT</span><span class="p">,</span> <span class="n">value</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>
+    <span class="p">)</span>
+    <span class="n">masks_padded</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="n">cv2</span><span class="o">.</span><span class="n">copyMakeBorder</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">pad_top</span><span class="p">,</span> <span class="n">pad_bottom</span><span class="p">,</span> <span class="n">pad_left</span><span class="p">,</span> <span class="n">pad_right</span><span class="p">,</span>
+                           <span class="n">borderType</span><span class="o">=</span><span class="n">cv2</span><span class="o">.</span><span class="n">BORDER_CONSTANT</span><span class="p">,</span> <span class="n">value</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">masks_resized</span>
+    <span class="p">]</span>
+    <span class="k">return</span> <span class="n">img_padded</span><span class="p">,</span> <span class="n">masks_padded</span>
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="pipelines-de-augmentacion">
+<h2>7. Pipelines de augmentación<a class="headerlink" href="#pipelines-de-augmentacion" title="Link to this heading">#</a></h2>
+<section id="train-transforms">
+<h3>7.1 <code class="docutils literal notranslate"><span class="pre">train_transforms</span></code><a class="headerlink" href="#train-transforms" title="Link to this heading">#</a></h3>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Albumentations 2.x: ShiftScaleRotate sigue funcionando aunque emite DeprecationWarning</span>
+<span class="c1"># (sugiere usar A.Affine). Se conserva por compatibilidad con la spec de Fase 2.</span>
+<span class="c1"># Para padding/fill se usa el nombre nuevo (`fill` / `fill_mask`) en lugar de los antiguos</span>
+<span class="c1"># `value` / `mask_value` (que en 2.x son silenciosamente ignorados).</span>
+<span class="c1"># Para GaussNoise se usa `std_range` (sustituye a `var_limit`). std_range en escala [0,1].</span>
+<span class="n">train_transforms</span> <span class="o">=</span> <span class="n">A</span><span class="o">.</span><span class="n">Compose</span><span class="p">([</span>
+    <span class="n">A</span><span class="o">.</span><span class="n">HorizontalFlip</span><span class="p">(</span><span class="n">p</span><span class="o">=</span><span class="mf">0.5</span><span class="p">),</span>
+    <span class="n">A</span><span class="o">.</span><span class="n">VerticalFlip</span><span class="p">(</span><span class="n">p</span><span class="o">=</span><span class="mf">0.5</span><span class="p">),</span>
+    <span class="n">A</span><span class="o">.</span><span class="n">RandomRotate90</span><span class="p">(</span><span class="n">p</span><span class="o">=</span><span class="mf">0.5</span><span class="p">),</span>
+    <span class="n">A</span><span class="o">.</span><span class="n">ShiftScaleRotate</span><span class="p">(</span>
+        <span class="n">shift_limit</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">scale_limit</span><span class="o">=</span><span class="mf">0.10</span><span class="p">,</span> <span class="n">rotate_limit</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span>
+        <span class="n">border_mode</span><span class="o">=</span><span class="n">cv2</span><span class="o">.</span><span class="n">BORDER_CONSTANT</span><span class="p">,</span> <span class="n">fill</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">fill_mask</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="n">A</span><span class="o">.</span><span class="n">RandomBrightnessContrast</span><span class="p">(</span><span class="n">brightness_limit</span><span class="o">=</span><span class="mf">0.15</span><span class="p">,</span> <span class="n">contrast_limit</span><span class="o">=</span><span class="mf">0.15</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="mf">0.5</span><span class="p">),</span>
+    <span class="n">A</span><span class="o">.</span><span class="n">GaussNoise</span><span class="p">(</span><span class="n">std_range</span><span class="o">=</span><span class="p">(</span><span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.02</span><span class="p">),</span> <span class="n">p</span><span class="o">=</span><span class="mf">0.3</span><span class="p">),</span>  <span class="c1"># ~ var_limit (5, 20) en [0,255]^2</span>
+<span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">train_transforms</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Compose([
+  HorizontalFlip(p=0.5),
+  VerticalFlip(p=0.5),
+  RandomRotate90(p=0.5),
+  ShiftScaleRotate(p=0.5, shift_limit_x=(-0.05, 0.05), shift_limit_y=(-0.05, 0.05), scale_limit=(-0.09999999999999998, 0.10000000000000009), rotate_limit=(-10.0, 10.0), interpolation=1, border_mode=0, fill=0.0, fill_mask=0.0, rotate_method=&#39;largest_box&#39;, mask_interpolation=0),
+  RandomBrightnessContrast(p=0.5, brightness_by_max=True, brightness_limit=(-0.15, 0.15), contrast_limit=(-0.15, 0.15), ensure_safe_range=False),
+  GaussNoise(p=0.3, mean_range=(0.0, 0.0), noise_scale_factor=1.0, per_channel=True, std_range=(0.01, 0.02)),
+], p=1.0, bbox_params=None, keypoint_params=None, additional_targets={}, is_check_shapes=True)
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="eval-transforms-val-test">
+<h3>7.2 <code class="docutils literal notranslate"><span class="pre">eval_transforms</span></code> (val/test)<a class="headerlink" href="#eval-transforms-val-test" title="Link to this heading">#</a></h3>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Sin augmentation en val/test. Letterbox + normalize se hacen fuera de albumentations.</span>
+<span class="n">eval_transforms</span> <span class="o">=</span> <span class="n">A</span><span class="o">.</span><span class="n">Compose</span><span class="p">([])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">eval_transforms</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Compose([
+], p=1.0, bbox_params=None, keypoint_params=None, additional_targets={}, is_check_shapes=True)
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">build_transforms</span><span class="p">(</span><span class="n">split</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Helper para que los notebooks de modelos seleccionen el pipeline correcto.&quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="n">split</span> <span class="o">==</span> <span class="s1">&#39;train&#39;</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">train_transforms</span>
+    <span class="k">return</span> <span class="n">eval_transforms</span>
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="clase-sartoriusdataset">
+<h2>8. Clase <code class="docutils literal notranslate"><span class="pre">SartoriusDataset</span></code><a class="headerlink" href="#clase-sartoriusdataset" title="Link to this heading">#</a></h2>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">IMAGENET_MEAN</span> <span class="o">=</span> <span class="p">(</span><span class="mf">0.485</span><span class="p">,</span> <span class="mf">0.456</span><span class="p">,</span> <span class="mf">0.406</span><span class="p">)</span>
+<span class="n">IMAGENET_STD</span> <span class="o">=</span> <span class="p">(</span><span class="mf">0.229</span><span class="p">,</span> <span class="mf">0.224</span><span class="p">,</span> <span class="mf">0.225</span><span class="p">)</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">SartoriusDataset</span><span class="p">(</span><span class="n">Dataset</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Dataset PyTorch para Sartorius — letterbox 512 + augmentation opcional + normalize.</span>
+
+<span class="sd">    Devuelve por imagen un diccionario:</span>
+<span class="sd">        {</span>
+<span class="sd">            &#39;image&#39;:    Tensor float32 (3, H, W) normalizado,</span>
+<span class="sd">            &#39;masks&#39;:    Tensor float32 (N, H, W) — máscaras binarias por instancia,</span>
+<span class="sd">            &#39;labels&#39;:   Tensor long (N,) — cell_type por instancia,</span>
+<span class="sd">            &#39;image_id&#39;: str,</span>
+<span class="sd">        }</span>
+<span class="sd">    N varía por imagen, por eso se necesita `collate_fn` personalizado.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="n">VALID_NORM_MODES</span> <span class="o">=</span> <span class="p">(</span><span class="s1">&#39;train_stats&#39;</span><span class="p">,</span> <span class="s1">&#39;imagenet&#39;</span><span class="p">,</span> <span class="s1">&#39;simple&#39;</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">image_ids</span><span class="p">,</span> <span class="n">full_df</span><span class="p">,</span> <span class="n">image_dir</span><span class="p">,</span> <span class="n">target_size</span><span class="o">=</span><span class="mi">512</span><span class="p">,</span>
+                 <span class="n">transforms</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">norm_stats</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">normalize_mode</span><span class="o">=</span><span class="s1">&#39;train_stats&#39;</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">normalize_mode</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">VALID_NORM_MODES</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;normalize_mode debe ser uno de </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">VALID_NORM_MODES</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">normalize_mode</span> <span class="o">==</span> <span class="s1">&#39;train_stats&#39;</span> <span class="ow">and</span> <span class="n">norm_stats</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;normalize_mode=&#39;train_stats&#39; requiere pasar `norm_stats`&quot;</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">image_ids</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">image_ids</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">full_df</span> <span class="o">=</span> <span class="n">full_df</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">full_df_by_id</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">g</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">full_df</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s1">&#39;id&#39;</span><span class="p">)}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">image_dir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">image_dir</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">target_size</span> <span class="o">=</span> <span class="n">target_size</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">transforms</span> <span class="o">=</span> <span class="n">transforms</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">normalize_mode</span> <span class="o">=</span> <span class="n">normalize_mode</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">norm_stats</span> <span class="o">=</span> <span class="n">norm_stats</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__len__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">image_ids</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_normalize</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">image_uint8</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+        <span class="n">arr</span> <span class="o">=</span> <span class="n">image_uint8</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span> <span class="o">/</span> <span class="mf">255.0</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">normalize_mode</span> <span class="o">==</span> <span class="s1">&#39;simple&#39;</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">arr</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">normalize_mode</span> <span class="o">==</span> <span class="s1">&#39;imagenet&#39;</span><span class="p">:</span>
+            <span class="n">mean</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">IMAGENET_MEAN</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+            <span class="n">std</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">IMAGENET_STD</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>  <span class="c1"># train_stats</span>
+            <span class="n">mean</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">norm_stats</span><span class="p">[</span><span class="s1">&#39;mean&#39;</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+            <span class="n">std</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">norm_stats</span><span class="p">[</span><span class="s1">&#39;std&#39;</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+        <span class="k">return</span> <span class="p">(</span><span class="n">arr</span> <span class="o">-</span> <span class="n">mean</span><span class="p">)</span> <span class="o">/</span> <span class="n">std</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__getitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">idx</span><span class="p">):</span>
+        <span class="n">image_id</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">image_ids</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span>
+        <span class="n">img_path</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">image_dir</span> <span class="o">/</span> <span class="sa">f</span><span class="s1">&#39;</span><span class="si">{</span><span class="n">image_id</span><span class="si">}</span><span class="s1">.png&#39;</span>
+
+        <span class="n">gray</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">imread</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">img_path</span><span class="p">),</span> <span class="n">cv2</span><span class="o">.</span><span class="n">IMREAD_GRAYSCALE</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">gray</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;No se pudo leer la imagen </span><span class="si">{</span><span class="n">img_path</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+        <span class="n">image</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">cvtColor</span><span class="p">(</span><span class="n">gray</span><span class="p">,</span> <span class="n">cv2</span><span class="o">.</span><span class="n">COLOR_GRAY2RGB</span><span class="p">)</span>
+
+        <span class="n">rows</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">full_df_by_id</span><span class="p">[</span><span class="n">image_id</span><span class="p">]</span>
+        <span class="n">h</span><span class="p">,</span> <span class="n">w</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">rows</span><span class="p">[</span><span class="s1">&#39;height&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="nb">int</span><span class="p">(</span><span class="n">rows</span><span class="p">[</span><span class="s1">&#39;width&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+        <span class="n">masks</span> <span class="o">=</span> <span class="p">[</span><span class="n">rle_decode</span><span class="p">(</span><span class="n">rle</span><span class="p">,</span> <span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="n">w</span><span class="p">))</span> <span class="k">for</span> <span class="n">rle</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">[</span><span class="s1">&#39;annotation&#39;</span><span class="p">]]</span>
+        <span class="n">labels</span> <span class="o">=</span> <span class="p">[</span><span class="n">CELL_TYPE_TO_ID</span><span class="p">[</span><span class="n">ct</span><span class="p">]</span> <span class="k">for</span> <span class="n">ct</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">[</span><span class="s1">&#39;cell_type&#39;</span><span class="p">]]</span>
+
+        <span class="n">image</span><span class="p">,</span> <span class="n">masks</span> <span class="o">=</span> <span class="n">letterbox</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">masks</span><span class="p">,</span> <span class="n">target_size</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">target_size</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">transforms</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">transforms</span><span class="o">.</span><span class="n">transforms</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">transformed</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">transforms</span><span class="p">(</span><span class="n">image</span><span class="o">=</span><span class="n">image</span><span class="p">,</span> <span class="n">masks</span><span class="o">=</span><span class="n">masks</span><span class="p">)</span>
+            <span class="n">image</span> <span class="o">=</span> <span class="n">transformed</span><span class="p">[</span><span class="s1">&#39;image&#39;</span><span class="p">]</span>
+            <span class="n">masks</span> <span class="o">=</span> <span class="n">transformed</span><span class="p">[</span><span class="s1">&#39;masks&#39;</span><span class="p">]</span>
+
+        <span class="n">image</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_normalize</span><span class="p">(</span><span class="n">image</span><span class="p">)</span>
+        <span class="n">image_t</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">from_numpy</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ascontiguousarray</span><span class="p">(</span><span class="n">image</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)))</span><span class="o">.</span><span class="n">float</span><span class="p">()</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">masks</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">masks_t</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">from_numpy</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span><span class="n">masks</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">))</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">masks_t</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">target_size</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">target_size</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+        <span class="n">labels_t</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="n">labels</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">long</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="p">{</span>
+            <span class="s1">&#39;image&#39;</span><span class="p">:</span> <span class="n">image_t</span><span class="p">,</span>
+            <span class="s1">&#39;masks&#39;</span><span class="p">:</span> <span class="n">masks_t</span><span class="p">,</span>
+            <span class="s1">&#39;labels&#39;</span><span class="p">:</span> <span class="n">labels_t</span><span class="p">,</span>
+            <span class="s1">&#39;image_id&#39;</span><span class="p">:</span> <span class="n">image_id</span><span class="p">,</span>
+        <span class="p">}</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">collate_fn</span><span class="p">(</span><span class="n">batch</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Apila imágenes en un tensor y conserva listas para máscaras/labels (N variable).&quot;&quot;&quot;</span>
+    <span class="n">images</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">b</span><span class="p">[</span><span class="s1">&#39;image&#39;</span><span class="p">]</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">batch</span><span class="p">],</span> <span class="n">dim</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">masks</span> <span class="o">=</span> <span class="p">[</span><span class="n">b</span><span class="p">[</span><span class="s1">&#39;masks&#39;</span><span class="p">]</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">batch</span><span class="p">]</span>
+    <span class="n">labels</span> <span class="o">=</span> <span class="p">[</span><span class="n">b</span><span class="p">[</span><span class="s1">&#39;labels&#39;</span><span class="p">]</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">batch</span><span class="p">]</span>
+    <span class="n">image_ids</span> <span class="o">=</span> <span class="p">[</span><span class="n">b</span><span class="p">[</span><span class="s1">&#39;image_id&#39;</span><span class="p">]</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">batch</span><span class="p">]</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s1">&#39;images&#39;</span><span class="p">:</span> <span class="n">images</span><span class="p">,</span>
+        <span class="s1">&#39;masks&#39;</span><span class="p">:</span> <span class="n">masks</span><span class="p">,</span>
+        <span class="s1">&#39;labels&#39;</span><span class="p">:</span> <span class="n">labels</span><span class="p">,</span>
+        <span class="s1">&#39;image_ids&#39;</span><span class="p">:</span> <span class="n">image_ids</span><span class="p">,</span>
+    <span class="p">}</span>
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="demo-augmentacion-visual">
+<h2>9. Demo augmentación visual<a class="headerlink" href="#demo-augmentacion-visual" title="Link to this heading">#</a></h2>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">SEED</span><span class="p">)</span>
+<span class="n">demo_id</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">agg_df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">agg_df</span><span class="p">[</span><span class="s1">&#39;split&#39;</span><span class="p">]</span> <span class="o">==</span> <span class="s1">&#39;train&#39;</span><span class="p">,</span> <span class="s1">&#39;id&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">&#39;Imagen demo:&#39;</span><span class="p">,</span> <span class="n">demo_id</span><span class="p">)</span>
+
+<span class="n">demo_rows</span> <span class="o">=</span> <span class="n">full_df_filtered</span><span class="p">[</span><span class="n">full_df_filtered</span><span class="p">[</span><span class="s1">&#39;id&#39;</span><span class="p">]</span> <span class="o">==</span> <span class="n">demo_id</span><span class="p">]</span>
+<span class="n">demo_h</span><span class="p">,</span> <span class="n">demo_w</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">demo_rows</span><span class="p">[</span><span class="s1">&#39;height&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="nb">int</span><span class="p">(</span><span class="n">demo_rows</span><span class="p">[</span><span class="s1">&#39;width&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+<span class="n">demo_gray</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">imread</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">DATA_RAW</span> <span class="o">/</span> <span class="s1">&#39;train&#39;</span> <span class="o">/</span> <span class="sa">f</span><span class="s1">&#39;</span><span class="si">{</span><span class="n">demo_id</span><span class="si">}</span><span class="s1">.png&#39;</span><span class="p">),</span> <span class="n">cv2</span><span class="o">.</span><span class="n">IMREAD_GRAYSCALE</span><span class="p">)</span>
+<span class="n">demo_rgb</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">cvtColor</span><span class="p">(</span><span class="n">demo_gray</span><span class="p">,</span> <span class="n">cv2</span><span class="o">.</span><span class="n">COLOR_GRAY2RGB</span><span class="p">)</span>
+<span class="n">demo_masks</span> <span class="o">=</span> <span class="p">[</span><span class="n">rle_decode</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="p">(</span><span class="n">demo_h</span><span class="p">,</span> <span class="n">demo_w</span><span class="p">))</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">demo_rows</span><span class="p">[</span><span class="s1">&#39;annotation&#39;</span><span class="p">]]</span>
+<span class="n">demo_img_lb</span><span class="p">,</span> <span class="n">demo_masks_lb</span> <span class="o">=</span> <span class="n">letterbox</span><span class="p">(</span><span class="n">demo_rgb</span><span class="p">,</span> <span class="n">demo_masks</span><span class="p">,</span> <span class="n">TARGET_SIZE</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;  Tras letterbox: img </span><span class="si">{</span><span class="n">demo_img_lb</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s1">, n_masks=</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">demo_masks_lb</span><span class="p">)</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Imagen demo: 16e538bbe8c5
+  Tras letterbox: img (512, 512, 3), n_masks=19
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">18</span><span class="p">,</span> <span class="mi">12</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">ax</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">axes</span><span class="o">.</span><span class="n">ravel</span><span class="p">()):</span>
+    <span class="c1"># Semilla independiente por panel para forzar augmentaciones distintas</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
+    <span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="mi">100</span> <span class="o">+</span> <span class="n">k</span><span class="p">)</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="mi">100</span> <span class="o">+</span> <span class="n">k</span><span class="p">)</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">train_transforms</span><span class="p">(</span><span class="n">image</span><span class="o">=</span><span class="n">demo_img_lb</span><span class="p">,</span> <span class="n">masks</span><span class="o">=</span><span class="n">demo_masks_lb</span><span class="p">)</span>
+    <span class="n">img_aug</span> <span class="o">=</span> <span class="n">out</span><span class="p">[</span><span class="s1">&#39;image&#39;</span><span class="p">]</span>
+    <span class="n">masks_aug</span> <span class="o">=</span> <span class="n">out</span><span class="p">[</span><span class="s1">&#39;masks&#39;</span><span class="p">]</span>
+    <span class="n">combined</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">img_aug</span><span class="o">.</span><span class="n">shape</span><span class="p">[:</span><span class="mi">2</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">masks_aug</span><span class="p">:</span>
+        <span class="n">combined</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">combined</span><span class="p">,</span> <span class="n">m</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">img_aug</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">combined</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s1">&#39;Reds&#39;</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.4</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;aug #</span><span class="si">{</span><span class="n">k</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s1">&#39;off&#39;</span><span class="p">)</span>
+
+<span class="n">fig</span><span class="o">.</span><span class="n">suptitle</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;Demo augmentación — </span><span class="si">{</span><span class="n">demo_id</span><span class="si">}</span><span class="s1"> (n_masks=</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">demo_masks_lb</span><span class="p">)</span><span class="si">}</span><span class="s1">)&#39;</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">15</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="n">FIGURES</span> <span class="o">/</span> <span class="s1">&#39;fig_06_augmentation_demo.png&#39;</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">110</span><span class="p">,</span> <span class="n">bbox_inches</span><span class="o">=</span><span class="s1">&#39;tight&#39;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../../_images/137f1b3d626026fcdbcfa43831b5a63101495ae4b881968aea4cfe2f4c3af1c9.png" src="../../_images/137f1b3d626026fcdbcfa43831b5a63101495ae4b881968aea4cfe2f4c3af1c9.png" />
+</div>
+</div>
+</section>
+<section id="demo-dataset-dataloader">
+<h2>10. Demo Dataset + DataLoader<a class="headerlink" href="#demo-dataset-dataloader" title="Link to this heading">#</a></h2>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">train_ids_arr</span> <span class="o">=</span> <span class="n">agg_df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">agg_df</span><span class="p">[</span><span class="s1">&#39;split&#39;</span><span class="p">]</span> <span class="o">==</span> <span class="s1">&#39;train&#39;</span><span class="p">,</span> <span class="s1">&#39;id&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">values</span>
+<span class="n">val_ids_arr</span> <span class="o">=</span> <span class="n">agg_df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">agg_df</span><span class="p">[</span><span class="s1">&#39;split&#39;</span><span class="p">]</span> <span class="o">==</span> <span class="s1">&#39;val&#39;</span><span class="p">,</span> <span class="s1">&#39;id&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">values</span>
+<span class="n">test_ids_arr</span> <span class="o">=</span> <span class="n">agg_df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">agg_df</span><span class="p">[</span><span class="s1">&#39;split&#39;</span><span class="p">]</span> <span class="o">==</span> <span class="s1">&#39;test&#39;</span><span class="p">,</span> <span class="s1">&#39;id&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">values</span>
+
+<span class="n">train_ds</span> <span class="o">=</span> <span class="n">SartoriusDataset</span><span class="p">(</span>
+    <span class="n">image_ids</span><span class="o">=</span><span class="n">train_ids_arr</span><span class="p">,</span> <span class="n">full_df</span><span class="o">=</span><span class="n">full_df_filtered</span><span class="p">,</span>
+    <span class="n">image_dir</span><span class="o">=</span><span class="n">DATA_RAW</span> <span class="o">/</span> <span class="s1">&#39;train&#39;</span><span class="p">,</span> <span class="n">target_size</span><span class="o">=</span><span class="n">TARGET_SIZE</span><span class="p">,</span>
+    <span class="n">transforms</span><span class="o">=</span><span class="n">train_transforms</span><span class="p">,</span> <span class="n">norm_stats</span><span class="o">=</span><span class="n">norm_stats</span><span class="p">,</span> <span class="n">normalize_mode</span><span class="o">=</span><span class="s1">&#39;train_stats&#39;</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">val_ds</span> <span class="o">=</span> <span class="n">SartoriusDataset</span><span class="p">(</span>
+    <span class="n">image_ids</span><span class="o">=</span><span class="n">val_ids_arr</span><span class="p">,</span> <span class="n">full_df</span><span class="o">=</span><span class="n">full_df_filtered</span><span class="p">,</span>
+    <span class="n">image_dir</span><span class="o">=</span><span class="n">DATA_RAW</span> <span class="o">/</span> <span class="s1">&#39;train&#39;</span><span class="p">,</span> <span class="n">target_size</span><span class="o">=</span><span class="n">TARGET_SIZE</span><span class="p">,</span>
+    <span class="n">transforms</span><span class="o">=</span><span class="n">eval_transforms</span><span class="p">,</span> <span class="n">norm_stats</span><span class="o">=</span><span class="n">norm_stats</span><span class="p">,</span> <span class="n">normalize_mode</span><span class="o">=</span><span class="s1">&#39;train_stats&#39;</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">test_ds</span> <span class="o">=</span> <span class="n">SartoriusDataset</span><span class="p">(</span>
+    <span class="n">image_ids</span><span class="o">=</span><span class="n">test_ids_arr</span><span class="p">,</span> <span class="n">full_df</span><span class="o">=</span><span class="n">full_df_filtered</span><span class="p">,</span>
+    <span class="n">image_dir</span><span class="o">=</span><span class="n">DATA_RAW</span> <span class="o">/</span> <span class="s1">&#39;train&#39;</span><span class="p">,</span> <span class="n">target_size</span><span class="o">=</span><span class="n">TARGET_SIZE</span><span class="p">,</span>
+    <span class="n">transforms</span><span class="o">=</span><span class="n">eval_transforms</span><span class="p">,</span> <span class="n">norm_stats</span><span class="o">=</span><span class="n">norm_stats</span><span class="p">,</span> <span class="n">normalize_mode</span><span class="o">=</span><span class="s1">&#39;train_stats&#39;</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;train_ds = </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">train_ds</span><span class="p">)</span><span class="si">}</span><span class="s1">   val_ds = </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">val_ds</span><span class="p">)</span><span class="si">}</span><span class="s1">   test_ds = </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">test_ds</span><span class="p">)</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>train_ds = 424   val_ds = 91   test_ds = 91
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">train_loader</span> <span class="o">=</span> <span class="n">DataLoader</span><span class="p">(</span><span class="n">train_ds</span><span class="p">,</span> <span class="n">batch_size</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">shuffle</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                          <span class="n">collate_fn</span><span class="o">=</span><span class="n">collate_fn</span><span class="p">,</span> <span class="n">num_workers</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+
+<span class="n">batch</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="nb">iter</span><span class="p">(</span><span class="n">train_loader</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">&#39;Claves del batch:&#39;</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">batch</span><span class="o">.</span><span class="n">keys</span><span class="p">()))</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;images shape: </span><span class="si">{</span><span class="n">batch</span><span class="p">[</span><span class="s1">&#39;images&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">  dtype: </span><span class="si">{</span><span class="n">batch</span><span class="p">[</span><span class="s1">&#39;images&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">dtype</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;images range: min=</span><span class="si">{</span><span class="n">batch</span><span class="p">[</span><span class="s1">&#39;images&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">min</span><span class="p">()</span><span class="o">.</span><span class="n">item</span><span class="p">()</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">  max=</span><span class="si">{</span><span class="n">batch</span><span class="p">[</span><span class="s1">&#39;images&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="o">.</span><span class="n">item</span><span class="p">()</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">&#39;máscaras por imagen:&#39;</span><span class="p">,</span> <span class="p">[</span><span class="n">m</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">batch</span><span class="p">[</span><span class="s1">&#39;masks&#39;</span><span class="p">]])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">&#39;labels por imagen   :&#39;</span><span class="p">,</span> <span class="p">[</span><span class="n">l</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span> <span class="k">for</span> <span class="n">l</span> <span class="ow">in</span> <span class="n">batch</span><span class="p">[</span><span class="s1">&#39;labels&#39;</span><span class="p">]])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">&#39;image_ids           :&#39;</span><span class="p">,</span> <span class="n">batch</span><span class="p">[</span><span class="s1">&#39;image_ids&#39;</span><span class="p">])</span>
+
+<span class="k">assert</span> <span class="n">batch</span><span class="p">[</span><span class="s1">&#39;images&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span> <span class="o">==</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">TARGET_SIZE</span><span class="p">,</span> <span class="n">TARGET_SIZE</span><span class="p">),</span> <span class="n">batch</span><span class="p">[</span><span class="s1">&#39;images&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span>
+<span class="k">assert</span> <span class="n">batch</span><span class="p">[</span><span class="s1">&#39;images&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">dtype</span> <span class="o">==</span> <span class="n">torch</span><span class="o">.</span><span class="n">float32</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">&#39;</span><span class="se">\n</span><span class="s1">Asserts OK&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Claves del batch: [&#39;images&#39;, &#39;masks&#39;, &#39;labels&#39;, &#39;image_ids&#39;]
+images shape: torch.Size([4, 3, 512, 512])  dtype: torch.float32
+images range: min=-9.284  max=8.418
+máscaras por imagen: [143, 37, 57, 25]
+labels por imagen   : [[2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]]
+image_ids           : [&#39;1d618b80769f&#39;, &#39;0ea6df67cc77&#39;, &#39;44e1c6996c16&#39;, &#39;242de8187041&#39;]
+
+Asserts OK
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="comparacion-visual-end-to-end">
+<h2>11. Comparación visual end-to-end<a class="headerlink" href="#comparacion-visual-end-to-end" title="Link to this heading">#</a></h2>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Mismo demo_id pero panel original / letterbox / augmentation+normalize</span>
+<span class="n">rng_vis</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">SEED</span><span class="p">)</span>
+<span class="n">vis_id</span> <span class="o">=</span> <span class="n">rng_vis</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">agg_df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">agg_df</span><span class="p">[</span><span class="s1">&#39;split&#39;</span><span class="p">]</span> <span class="o">==</span> <span class="s1">&#39;train&#39;</span><span class="p">,</span> <span class="s1">&#39;id&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
+<span class="n">rows_vis</span> <span class="o">=</span> <span class="n">full_df_filtered</span><span class="p">[</span><span class="n">full_df_filtered</span><span class="p">[</span><span class="s1">&#39;id&#39;</span><span class="p">]</span> <span class="o">==</span> <span class="n">vis_id</span><span class="p">]</span>
+<span class="n">h_vis</span><span class="p">,</span> <span class="n">w_vis</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">rows_vis</span><span class="p">[</span><span class="s1">&#39;height&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="nb">int</span><span class="p">(</span><span class="n">rows_vis</span><span class="p">[</span><span class="s1">&#39;width&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+<span class="n">gray_vis</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">imread</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">DATA_RAW</span> <span class="o">/</span> <span class="s1">&#39;train&#39;</span> <span class="o">/</span> <span class="sa">f</span><span class="s1">&#39;</span><span class="si">{</span><span class="n">vis_id</span><span class="si">}</span><span class="s1">.png&#39;</span><span class="p">),</span> <span class="n">cv2</span><span class="o">.</span><span class="n">IMREAD_GRAYSCALE</span><span class="p">)</span>
+<span class="n">rgb_vis</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">cvtColor</span><span class="p">(</span><span class="n">gray_vis</span><span class="p">,</span> <span class="n">cv2</span><span class="o">.</span><span class="n">COLOR_GRAY2RGB</span><span class="p">)</span>
+<span class="n">masks_vis</span> <span class="o">=</span> <span class="p">[</span><span class="n">rle_decode</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="p">(</span><span class="n">h_vis</span><span class="p">,</span> <span class="n">w_vis</span><span class="p">))</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows_vis</span><span class="p">[</span><span class="s1">&#39;annotation&#39;</span><span class="p">]]</span>
+<span class="n">combined_orig</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">h_vis</span><span class="p">,</span> <span class="n">w_vis</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">masks_vis</span><span class="p">:</span>
+    <span class="n">combined_orig</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">combined_orig</span><span class="p">,</span> <span class="n">m</span><span class="p">)</span>
+
+<span class="n">rgb_lb</span><span class="p">,</span> <span class="n">masks_lb</span> <span class="o">=</span> <span class="n">letterbox</span><span class="p">(</span><span class="n">rgb_vis</span><span class="p">,</span> <span class="n">masks_vis</span><span class="p">,</span> <span class="n">TARGET_SIZE</span><span class="p">)</span>
+<span class="n">combined_lb</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">rgb_lb</span><span class="o">.</span><span class="n">shape</span><span class="p">[:</span><span class="mi">2</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">masks_lb</span><span class="p">:</span>
+    <span class="n">combined_lb</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">combined_lb</span><span class="p">,</span> <span class="n">m</span><span class="p">)</span>
+
+<span class="n">out</span> <span class="o">=</span> <span class="n">train_transforms</span><span class="p">(</span><span class="n">image</span><span class="o">=</span><span class="n">rgb_lb</span><span class="p">,</span> <span class="n">masks</span><span class="o">=</span><span class="n">masks_lb</span><span class="p">)</span>
+<span class="n">rgb_aug</span> <span class="o">=</span> <span class="n">out</span><span class="p">[</span><span class="s1">&#39;image&#39;</span><span class="p">]</span>
+<span class="n">masks_aug</span> <span class="o">=</span> <span class="n">out</span><span class="p">[</span><span class="s1">&#39;masks&#39;</span><span class="p">]</span>
+<span class="n">combined_aug</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">rgb_aug</span><span class="o">.</span><span class="n">shape</span><span class="p">[:</span><span class="mi">2</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">masks_aug</span><span class="p">:</span>
+    <span class="n">combined_aug</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">combined_aug</span><span class="p">,</span> <span class="n">m</span><span class="p">)</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">22</span><span class="p">,</span> <span class="mi">8</span><span class="p">))</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">rgb_vis</span><span class="p">);</span> <span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">combined_orig</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s1">&#39;Reds&#39;</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.4</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;(a) Original </span><span class="si">{</span><span class="n">rgb_vis</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s1">×</span><span class="si">{</span><span class="n">rgb_vis</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">);</span> <span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s1">&#39;off&#39;</span><span class="p">)</span>
+
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">rgb_lb</span><span class="p">);</span> <span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">combined_lb</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s1">&#39;Reds&#39;</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.4</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;(b) Letterbox </span><span class="si">{</span><span class="n">TARGET_SIZE</span><span class="si">}</span><span class="s1">×</span><span class="si">{</span><span class="n">TARGET_SIZE</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">);</span> <span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s1">&#39;off&#39;</span><span class="p">)</span>
+
+<span class="n">axes</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">rgb_aug</span><span class="p">);</span> <span class="n">axes</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">combined_aug</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s1">&#39;Reds&#39;</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.4</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s1">&#39;(c) Augmentation (visualización en escala uint8, sin normalize)&#39;</span><span class="p">);</span> <span class="n">axes</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s1">&#39;off&#39;</span><span class="p">)</span>
+
+<span class="n">fig</span><span class="o">.</span><span class="n">suptitle</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;Pipeline end-to-end — </span><span class="si">{</span><span class="n">vis_id</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">15</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="n">FIGURES</span> <span class="o">/</span> <span class="s1">&#39;fig_07_preprocessing_comparison.png&#39;</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">110</span><span class="p">,</span> <span class="n">bbox_inches</span><span class="o">=</span><span class="s1">&#39;tight&#39;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../../_images/fa828cdb7deca1a95715b86d633d8406c5139bc559ba9057a0e7592867a56eb6.png" src="../../_images/fa828cdb7deca1a95715b86d633d8406c5139bc559ba9057a0e7592867a56eb6.png" />
+</div>
+</div>
+</section>
+<section id="resumen-y-artefactos-guardados">
+<h2>12. Resumen y artefactos guardados<a class="headerlink" href="#resumen-y-artefactos-guardados" title="Link to this heading">#</a></h2>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s1">&#39;=== Resumen Fase 2 ===&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;Imágenes totales       : </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">agg_df</span><span class="p">)</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;Anotaciones antes      : </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">full_df</span><span class="p">)</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;Anotaciones después    : </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">full_df_filtered</span><span class="p">)</span><span class="si">}</span><span class="s1">  (filtro mask_area &gt;= </span><span class="si">{</span><span class="n">MASK_AREA_THRESHOLD</span><span class="si">}</span><span class="s1">)&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;Train / Val / Test     : </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">train_ids_arr</span><span class="p">)</span><span class="si">}</span><span class="s1"> / </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">val_ids_arr</span><span class="p">)</span><span class="si">}</span><span class="s1"> / </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">test_ids_arr</span><span class="p">)</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;norm mean / std        : </span><span class="si">{</span><span class="n">norm_stats</span><span class="p">[</span><span class="s2">&quot;mean&quot;</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s1">.5f</span><span class="si">}</span><span class="s1"> / </span><span class="si">{</span><span class="n">norm_stats</span><span class="p">[</span><span class="s2">&quot;std&quot;</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s1">.5f</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">&#39;Artefactos guardados:&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;  - </span><span class="si">{</span><span class="n">DATA_PROCESSED</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="s2">&quot;splits.csv&quot;</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;  - </span><span class="si">{</span><span class="n">DATA_PROCESSED</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="s2">&quot;norm_stats.json&quot;</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;  - </span><span class="si">{</span><span class="n">FIGURES</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="s2">&quot;fig_06_augmentation_demo.png&quot;</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;  - </span><span class="si">{</span><span class="n">FIGURES</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="s2">&quot;fig_07_preprocessing_comparison.png&quot;</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;CELL_TYPE_TO_ID = </span><span class="si">{</span><span class="n">CELL_TYPE_TO_ID</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;ID_TO_CELL_TYPE = </span><span class="si">{</span><span class="n">ID_TO_CELL_TYPE</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>=== Resumen Fase 2 ===
+Imágenes totales       : 606
+Anotaciones antes      : 73585
+Anotaciones después    : 73027  (filtro mask_area &gt;= 50)
+Train / Val / Test     : 424 / 91 / 91
+norm mean / std        : 0.50182 / 0.05405
+
+Artefactos guardados:
+  - c:\Users\juana\Proyecto3_deep\data\sartorius\processed\splits.csv
+  - c:\Users\juana\Proyecto3_deep\data\sartorius\processed\norm_stats.json
+  - c:\Users\juana\Proyecto3_deep\figures\segmentation\fig_06_augmentation_demo.png
+  - c:\Users\juana\Proyecto3_deep\figures\segmentation\fig_07_preprocessing_comparison.png
+
+CELL_TYPE_TO_ID = {&#39;shsy5y&#39;: 0, &#39;cort&#39;: 1, &#39;astro&#39;: 2}
+ID_TO_CELL_TYPE = {0: &#39;shsy5y&#39;, 1: &#39;cort&#39;, 2: &#39;astro&#39;}
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+</section>
+
+    <script type="text/x-thebe-config">
+    {
+        requestKernel: true,
+        binderOptions: {
+            repo: "binder-examples/jupyter-stacks-datascience",
+            ref: "master",
+        },
+        codeMirrorConfig: {
+            theme: "abcdef",
+            mode: "proyecto3-deep"
+        },
+        kernelOptions: {
+            name: "proyecto3-deep",
+            path: "./notebooks\segmentation"
+        },
+        predefinedOutput: true
+    }
+    </script>
+    <script>kernelName = 'proyecto3-deep'</script>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="../../results/segmentation/decisiones_fase2.html"
+       title="página anterior">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">anterior</p>
+        <p class="prev-next-title">Decisiones técnicas para Fase 2 — Segmentación Sartorius</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="../../results/segmentation/decisiones_fase3.html"
+       title="siguiente página">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">siguiente</p>
+        <p class="prev-next-title">Decisiones técnicas para Fase 3 — U-Net++ + Watershed (primer modelo)</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contenido
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#objetivos">Objetivos</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#imports-y-configuracion">1. Imports y configuración</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#cargar-metadata-del-eda">2. Cargar metadata del EDA</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#filtrado-de-outliers">3. Filtrado de outliers</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#split-estratificado-70-15-15">4. Split estratificado 70/15/15</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#estadisticas-de-normalizacion-sobre-train-unicamente">5. Estadísticas de normalización (sobre TRAIN únicamente)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#funciones-de-utilidad">6. Funciones de utilidad</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#rle-decode">6.1 <code class="docutils literal notranslate"><span class="pre">rle_decode</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#letterbox">6.2 <code class="docutils literal notranslate"><span class="pre">letterbox</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pipelines-de-augmentacion">7. Pipelines de augmentación</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#train-transforms">7.1 <code class="docutils literal notranslate"><span class="pre">train_transforms</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#eval-transforms-val-test">7.2 <code class="docutils literal notranslate"><span class="pre">eval_transforms</span></code> (val/test)</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#clase-sartoriusdataset">8. Clase <code class="docutils literal notranslate"><span class="pre">SartoriusDataset</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#demo-augmentacion-visual">9. Demo augmentación visual</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#demo-dataset-dataloader">10. Demo Dataset + DataLoader</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#comparacion-visual-end-to-end">11. Comparación visual end-to-end</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#resumen-y-artefactos-guardados">12. Resumen y artefactos guardados</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+Por Juan Andrés Ramos Cardona
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+<div class="extra_footer">
+  <p>Sección 11.20 — curso de Deep Learning del Dr. Lihki Rubio.</p>
+
+</div>
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

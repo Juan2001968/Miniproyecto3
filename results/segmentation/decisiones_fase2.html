@@ -1,0 +1,838 @@
+
+<!DOCTYPE html>
+
+
+<html lang="es" data-content_root="../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Decisiones técnicas para Fase 2 — Segmentación Sartorius &#8212; Segmentación de células e interpretación de texto</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-thebe.css?v=4fa983c6" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="../../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="../../_static/documentation_options.js?v=78d55cf8"></script>
+    <script src="../../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>let toggleHintShow = 'Haz clic para mostrar';</script>
+    <script>let toggleHintHide = 'Haz clic para ocultar';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../../_static/togglebutton.js?v=b8b12719"></script>
+    <script src="../../_static/translations.js?v=d190bf04"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../_static/design-tabs.js?v=f930bc37"></script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script async="async" src="../../_static/sphinx-thebe.js?v=c100c467"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'results/segmentation/decisiones_fase2';</script>
+    <link rel="index" title="Índice" href="../../genindex.html" />
+    <link rel="search" title="Búsqueda" href="../../search.html" />
+    <link rel="next" title="Fase 2 — Preprocesamiento Sartorius (letterbox 512x512 + albumentations)" href="../../notebooks/segmentation/02_preprocesamiento_sartorius.html" />
+    <link rel="prev" title="Fase 1 — EDA del dataset Sartorius (Cell Instance Segmentation)" href="../../notebooks/segmentation/01_eda_sartorius.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="es"/>
+  <meta name="docsearch:version" content="" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Saltar al contenido principal</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Volver arriba</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Advertencia de versión"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../intro.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">Segmentación de células e interpretación de texto</p>
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Búsqueda" aria-label="Búsqueda" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Búsqueda</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../../intro.html">
+                    Segmentación de células e interpretación de texto
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Bloque 1 — Segmentación de imágenes (Sartorius)</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../notebooks/segmentation/01_eda_sartorius.html">1. EDA del dataset Sartorius</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">2. Decisiones de preprocesamiento</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../notebooks/segmentation/02_preprocesamiento_sartorius.html">3. Pipeline de preprocesamiento</a></li>
+<li class="toctree-l1"><a class="reference internal" href="decisiones_fase3.html">4. Decisiones de modelado</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../notebooks/segmentation/03_unetpp_watershed.html">5. Modelo 1 — U-Net++ + Watershed</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../notebooks/segmentation/04_maskrcnn_resnet50fpn.html">6. Modelo 2 — Mask R-CNN (ResNet50-FPN)</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/USUARIO/Proyecto3_deep" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Repositorio de origen"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/USUARIO/Proyecto3_deep/issues/new?title=Issue%20on%20page%20%2Fresults/segmentation/decisiones_fase2.html&body=Your%20issue%20content%20here." target="_blank"
+   class="btn btn-sm btn-source-issues-button dropdown-item"
+   title="Abrir un problema"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-lightbulb"></i>
+  </span>
+<span class="btn__text-container">Open issue</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Descarga esta pagina">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="../../_sources/results/segmentation/decisiones_fase2.md" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Descargar archivo fuente"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.md</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Imprimir en PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Modo de pantalla completa"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Tema" data-bs-title="Tema"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Claro"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Oscuro"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="Sistema"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Búsqueda" aria-label="Búsqueda" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Decisiones técnicas para Fase 2 — Segmentación Sartorius</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contenido </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#cifras-de-referencia">Cifras de referencia</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#resize-target-512512">1. Resize target → <strong>512×512</strong></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#normalizacion-255-mean-std-del-train-imagenet-stats-si-transfer-learning">2. Normalización → <strong>÷255 + mean/std del train; ImageNet stats si transfer learning</strong></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#augmentacion-conservadora-valida-para-microscopia">3. Augmentación → conservadora, válida para microscopía</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#split-desbalance-train-val-test-70-15-15-estratificado-por-cell-type-class-weights">4. Split + desbalance → <strong>train/val/test 70/15/15 estratificado por cell_type + class weights</strong></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#libreria-de-augmentacion-albumentations">5. Librería de augmentación → <strong>Albumentations</strong></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mascaras-decodificar-rle-on-the-fly-en-getitem-con-cache-lru">6. Máscaras → <strong>decodificar RLE on-the-fly en <code class="docutils literal notranslate"><span class="pre">__getitem__</span></code>, con caché LRU</strong></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#bonus-outliers-detectados-y-propuesta-de-manejo">Bonus — outliers detectados y propuesta de manejo</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#resumen-ejecutivo">Resumen ejecutivo</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="decisiones-tecnicas-para-fase-2-segmentacion-sartorius">
+<h1>Decisiones técnicas para Fase 2 — Segmentación Sartorius<a class="headerlink" href="#decisiones-tecnicas-para-fase-2-segmentacion-sartorius" title="Link to this heading">#</a></h1>
+<p>Documento que fija las decisiones de modelado a partir del EDA realizado en <code class="docutils literal notranslate"><span class="pre">notebooks/segmentation/01_eda_sartorius.ipynb</span></code>. Todas las decisiones están justificadas con cifras del propio dataset.</p>
+<section id="cifras-de-referencia">
+<h2>Cifras de referencia<a class="headerlink" href="#cifras-de-referencia" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Dimensión</p></th>
+<th class="head"><p>Valor</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Imágenes en train/</p></td>
+<td><p>606 (todas 704×520 px)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Anotaciones totales</p></td>
+<td><p>73 585</p></td>
+</tr>
+<tr class="row-even"><td><p>cell_type por imagen</p></td>
+<td><p>cort 320 (52.8%) · shsy5y 155 (25.6%) · astro 131 (21.6%)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Anotaciones por cell_type</p></td>
+<td><p>shsy5y 52 286 (71%) · cort 10 777 (14.6%) · astro 10 522 (14.3%)</p></td>
+</tr>
+<tr class="row-even"><td><p>Mediana <code class="docutils literal notranslate"><span class="pre">num_cells/img</span></code> por clase</p></td>
+<td><p>cort 30 · astro 73 · shsy5y 324</p></td>
+</tr>
+<tr class="row-odd"><td><p>Mediana <code class="docutils literal notranslate"><span class="pre">mask_area</span></code> por clase</p></td>
+<td><p>shsy5y 193 px² · cort 208 px² · astro 665 px²</p></td>
+</tr>
+<tr class="row-even"><td><p>Mediana global <code class="docutils literal notranslate"><span class="pre">mask_area</span></code></p></td>
+<td><p>215 px² (0.06% del área de imagen)</p></td>
+</tr>
+<tr class="row-odd"><td><p>p5 / p95 global <code class="docutils literal notranslate"><span class="pre">mask_area</span></code></p></td>
+<td><p>83 / 907 px²</p></td>
+</tr>
+<tr class="row-even"><td><p>Anotaciones &lt; 50 px²</p></td>
+<td><p>558 (0.76%)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Anotaciones &lt; 100 px²</p></td>
+<td><p>6 633 (9.0%)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<hr class="docutils" />
+<section id="resize-target-512512">
+<h2>1. Resize target → <strong>512×512</strong><a class="headerlink" href="#resize-target-512512" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Resize</p></th>
+<th class="head text-right"><p>Factor de área</p></th>
+<th class="head text-right"><p>p5 area shsy5y</p></th>
+<th class="head text-right"><p>p5 area cort</p></th>
+<th class="head text-right"><p>Mediana shsy5y</p></th>
+<th class="head text-right"><p>Mediana cort</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>256×256</p></td>
+<td class="text-right"><p>0.179</p></td>
+<td class="text-right"><p><strong>13.8 px²</strong></p></td>
+<td class="text-right"><p>17.0 px²</p></td>
+<td class="text-right"><p>34.6 px²</p></td>
+<td class="text-right"><p>37.2 px²</p></td>
+</tr>
+<tr class="row-odd"><td><p>512×512</p></td>
+<td class="text-right"><p>0.716</p></td>
+<td class="text-right"><p><strong>55.1 px²</strong></p></td>
+<td class="text-right"><p>68.0 px²</p></td>
+<td class="text-right"><p>138.2 px²</p></td>
+<td class="text-right"><p>148.9 px²</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Con 256×256, el percentil 5 del área celular de <code class="docutils literal notranslate"><span class="pre">shsy5y</span></code> cae por debajo de <strong>14 px²</strong> — eso es un cuadrado de menos de 4 píxeles de lado y se confunde con ruido tras la primera capa de convolución/pooling. Con 512×512 las células más pequeñas todavía ocupan ~55 px² (~7 px de lado), suficientes para que un encoder estándar las preserve hasta el bottleneck.</p>
+<blockquote>
+<div><p><strong>Decisión:</strong> entrenar a <strong>512×512</strong> (cuadrado). Como la imagen original es 704×520 (rect.), aplicar primero <strong>letterbox / pad</strong> a cuadrado y luego resize, o usar resize directo aceptando una pequeña distorsión de aspecto (≈1.35×). Yo prefiero resize directo: la distorsión es uniforme, las máscaras se transforman igual, y no se introducen píxeles de padding que el encoder tenga que aprender a ignorar.</p>
+</div></blockquote>
+</section>
+<section id="normalizacion-255-mean-std-del-train-imagenet-stats-si-transfer-learning">
+<h2>2. Normalización → <strong>÷255 + mean/std del train; ImageNet stats si transfer learning</strong><a class="headerlink" href="#normalizacion-255-mean-std-del-train-imagenet-stats-si-transfer-learning" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">fig_04</span></code> muestra que las intensidades de las tres clases están concentradas en una ventana muy estrecha (~110–150 sobre 0–255), prácticamente solapadas. Eso significa que normalizar <strong>per-image</strong> con mean/std propio aplastaría aún más la señal entre clases. Normalizar <strong>per-cell_type</strong> acopla el modelo al conocimiento de la etiqueta y no escala a inferencia donde la clase es desconocida.</p>
+<blockquote>
+<div><p><strong>Decisión por defecto</strong> (modelo entrenado desde cero, grayscale 1 canal):</p>
+<ul class="simple">
+<li><p>dividir entre 255</p></li>
+<li><p>restar la media global del train y dividir por la std global del train (calculadas una vez sobre todas las imágenes del split de train)</p></li>
+</ul>
+<p><strong>Si se usa un backbone preentrenado en ImageNet</strong> (ej. U-Net con encoder <code class="docutils literal notranslate"><span class="pre">resnet34</span></code> o <code class="docutils literal notranslate"><span class="pre">efficientnet-b0</span></code>):</p>
+<ul class="simple">
+<li><p>replicar el grayscale a 3 canales</p></li>
+<li><p>aplicar <code class="docutils literal notranslate"><span class="pre">mean=[0.485,</span> <span class="pre">0.456,</span> <span class="pre">0.406]</span></code>, <code class="docutils literal notranslate"><span class="pre">std=[0.229,</span> <span class="pre">0.224,</span> <span class="pre">0.225]</span></code> (ImageNet)</p></li>
+</ul>
+</div></blockquote>
+</section>
+<section id="augmentacion-conservadora-valida-para-microscopia">
+<h2>3. Augmentación → conservadora, válida para microscopía<a class="headerlink" href="#augmentacion-conservadora-valida-para-microscopia" title="Link to this heading">#</a></h2>
+<p>Microscopía de contraste de fase es <strong>isótropa</strong> (sin orientación natural arriba/abajo) y monocromática, así que rotaciones y flips no introducen sesgo. En cambio, deformaciones elásticas agresivas distorsionan la morfología que el modelo debe aprender a segmentar.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Transformación</p></th>
+<th class="head text-right"><p>Probabilidad</p></th>
+<th class="head"><p>Rango</p></th>
+<th class="head"><p>Razón</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">HorizontalFlip</span></code></p></td>
+<td class="text-right"><p>0.5</p></td>
+<td><p>—</p></td>
+<td><p>isotropía</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VerticalFlip</span></code></p></td>
+<td class="text-right"><p>0.5</p></td>
+<td><p>—</p></td>
+<td><p>isotropía</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">RandomRotate90</span></code></p></td>
+<td class="text-right"><p>0.5</p></td>
+<td><p>{0°,90°,180°,270°}</p></td>
+<td><p>sin interpolación, preserva máscaras 1:1</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ShiftScaleRotate</span></code></p></td>
+<td class="text-right"><p>0.5</p></td>
+<td><p>shift ±0.05, scale ±0.10, rotate ±15°</p></td>
+<td><p>rotaciones arbitrarias suaves</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">RandomBrightnessContrast</span></code></p></td>
+<td class="text-right"><p>0.5</p></td>
+<td><p>brightness ±0.15, contrast ±0.15</p></td>
+<td><p>mitiga la ventana estrecha de intensidades</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">GaussNoise</span></code></p></td>
+<td class="text-right"><p>0.2</p></td>
+<td><p>var (10, 50)</p></td>
+<td><p>regulariza contra el ruido sutil de phase contrast</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ElasticTransform</span></code></p></td>
+<td class="text-right"><p><strong>0.0</strong></p></td>
+<td><p>—</p></td>
+<td><p>descartada: destruye la morfología celular</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">GridDistortion</span></code> / <code class="docutils literal notranslate"><span class="pre">OpticalDistortion</span></code></p></td>
+<td class="text-right"><p><strong>0.0</strong></p></td>
+<td><p>—</p></td>
+<td><p>descartadas por la misma razón</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<blockquote>
+<div><p><strong>Decisión:</strong> pipeline anterior, aplicado <strong>igual a imagen y máscara</strong> (Albumentations garantiza la sincronización con <code class="docutils literal notranslate"><span class="pre">additional_targets={'mask':</span> <span class="pre">'mask'}</span></code> o usando <code class="docutils literal notranslate"><span class="pre">mask=</span></code> directamente).</p>
+</div></blockquote>
+</section>
+<section id="split-desbalance-train-val-test-70-15-15-estratificado-por-cell-type-class-weights">
+<h2>4. Split + desbalance → <strong>train/val/test 70/15/15 estratificado por cell_type + class weights</strong><a class="headerlink" href="#split-desbalance-train-val-test-70-15-15-estratificado-por-cell-type-class-weights" title="Link to this heading">#</a></h2>
+<p>Tamaños de split (<code class="docutils literal notranslate"><span class="pre">StratifiedShuffleSplit</span></code>, seed 42):</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Split</p></th>
+<th class="head text-right"><p>astro</p></th>
+<th class="head text-right"><p>cort</p></th>
+<th class="head text-right"><p>shsy5y</p></th>
+<th class="head text-right"><p>Total</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>train (70%)</p></td>
+<td class="text-right"><p>92</p></td>
+<td class="text-right"><p>224</p></td>
+<td class="text-right"><p>108</p></td>
+<td class="text-right"><p>424</p></td>
+</tr>
+<tr class="row-odd"><td><p>val (15%)</p></td>
+<td class="text-right"><p>19</p></td>
+<td class="text-right"><p>48</p></td>
+<td class="text-right"><p>23</p></td>
+<td class="text-right"><p>91</p></td>
+</tr>
+<tr class="row-even"><td><p>test (15%)</p></td>
+<td class="text-right"><p>20</p></td>
+<td class="text-right"><p>48</p></td>
+<td class="text-right"><p>24</p></td>
+<td class="text-right"><p>91</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Estratificar por <code class="docutils literal notranslate"><span class="pre">cell_type</span></code> resuelve el desbalance <strong>a nivel de imagen</strong>. Pero el desbalance crítico está <strong>a nivel de píxel/instancia</strong>: shsy5y aporta 71% de las anotaciones. Posibles correcciones (ordenadas por intervención mínima):</p>
+<ol class="arabic simple">
+<li><p><strong>Class weights en la loss</strong> (Dice/CE pondera 1/freq por clase). Recomendado como primera línea.</p></li>
+<li><p><strong>WeightedRandomSampler</strong> que muestree imágenes con probabilidad inversa al <code class="docutils literal notranslate"><span class="pre">cell_type</span></code> para igualar exposición durante el entrenamiento. Útil si el modelo tarda en aprender astro/cort.</p></li>
+<li><p>Mantener el sampler uniforme y solo medir métricas por clase (mAP por cell_type) en validación.</p></li>
+</ol>
+<blockquote>
+<div><p><strong>Decisión:</strong> empezar con estratificación + class weights en la loss; si las métricas por clase en <code class="docutils literal notranslate"><span class="pre">cort</span></code>/<code class="docutils literal notranslate"><span class="pre">astro</span></code> quedan claramente por debajo de <code class="docutils literal notranslate"><span class="pre">shsy5y</span></code> (&gt;10 pts mAP), añadir <code class="docutils literal notranslate"><span class="pre">WeightedRandomSampler</span></code>.</p>
+</div></blockquote>
+<blockquote>
+<div><p>Semilla fija <code class="docutils literal notranslate"><span class="pre">42</span></code> para reproducibilidad; guardar la lista de IDs por split en <code class="docutils literal notranslate"><span class="pre">data/sartorius/processed/split_ids.json</span></code> para que toda Fase 2 use el mismo corte.</p>
+</div></blockquote>
+</section>
+<section id="libreria-de-augmentacion-albumentations">
+<h2>5. Librería de augmentación → <strong>Albumentations</strong><a class="headerlink" href="#libreria-de-augmentacion-albumentations" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><strong>Albumentations</strong> maneja máscaras y bboxes de forma sincronizada por defecto, soporta <code class="docutils literal notranslate"><span class="pre">additional_targets</span></code>, está optimizado en C++/SIMD y es estándar en competiciones de segmentación de Kaggle (incluida la propia Sartorius). API limpia y pipelines serializables a JSON.</p></li>
+<li><p><strong>torchvision.transforms</strong> (v1) <strong>no sincroniza</strong> imagen y máscara automáticamente. <code class="docutils literal notranslate"><span class="pre">torchvision.transforms.v2</span></code> ya lo hace, pero el ecosistema de transformaciones específicas para microscopía es más pobre y la API aún cambia.</p></li>
+<li><p><strong>Keras <code class="docutils literal notranslate"><span class="pre">tf.image</span></code> / <code class="docutils literal notranslate"><span class="pre">tf.keras.layers.RandomXxx</span></code></strong> introduce ambigüedad sobre cuándo se ejecuta (CPU/GPU) y la sincronización imagen-máscara requiere <code class="docutils literal notranslate"><span class="pre">tf.data</span></code> boilerplate.</p></li>
+</ul>
+<blockquote>
+<div><p><strong>Decisión:</strong> <strong>Albumentations</strong> (confirmando la propuesta del enunciado). Concretamente: <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">albumentations</span></code> cuando arranque Fase 2; ya está en la lista de paquetes a instalar entonces, no se instala ahora.</p>
+</div></blockquote>
+</section>
+<section id="mascaras-decodificar-rle-on-the-fly-en-getitem-con-cache-lru">
+<h2>6. Máscaras → <strong>decodificar RLE on-the-fly en <code class="docutils literal notranslate"><span class="pre">__getitem__</span></code>, con caché LRU</strong><a class="headerlink" href="#mascaras-decodificar-rle-on-the-fly-en-getitem-con-cache-lru" title="Link to this heading">#</a></h2>
+<p>Trade-off cuantitativo:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Estrategia</p></th>
+<th class="head text-right"><p>Espacio en disco</p></th>
+<th class="head"><p>Lectura por epoch</p></th>
+<th class="head"><p>Precomputo</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>RLE on-the-fly</p></td>
+<td class="text-right"><p>0 (ya está en <code class="docutils literal notranslate"><span class="pre">train.csv</span></code>, 24 MB)</p></td>
+<td><p>decodificar 73 585 RLE/epoch ≈ 70 ms × N_batches en CPU</p></td>
+<td><p>ninguno</p></td>
+</tr>
+<tr class="row-odd"><td><p>PNG binario por anotación</p></td>
+<td class="text-right"><p>73 585 PNGs ≈ 73 585 × ~1–4 KB = <strong>70–290 MB</strong></p></td>
+<td><p>leer 73 585 PNGs (≈ I/O dominated)</p></td>
+<td><p>una vez (~minutos)</p></td>
+</tr>
+<tr class="row-even"><td><p>Mask multi-instancia por imagen (uint16)</p></td>
+<td class="text-right"><p>606 × 704 × 520 × 2 B ≈ <strong>440 MB</strong></p></td>
+<td><p>leer 606 PNGs/numpy (rápido)</p></td>
+<td><p>una vez (~minutos)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Decodificar un RLE con la función <code class="docutils literal notranslate"><span class="pre">rle_decode</span></code> ya implementada es <strong>del orden de microsegundos</strong> por anotación con NumPy vectorizado. Para 320 imágenes shsy5y × 324 anotaciones promedio = 100 000 decodificaciones/epoch sobre 70% del split: completamente despreciable frente al tiempo de <code class="docutils literal notranslate"><span class="pre">forward+backward</span></code> de la red.</p>
+<blockquote>
+<div><p><strong>Decisión:</strong> <strong>decodificación on-the-fly</strong> en <code class="docutils literal notranslate"><span class="pre">__getitem__</span></code> del <code class="docutils literal notranslate"><span class="pre">Dataset</span></code>. No se pre-genera ningún PNG. Si más adelante el data loading se vuelve cuello de botella (improbable), se pre-genera la versión <code class="docutils literal notranslate"><span class="pre">uint16</span></code> multi-instancia por imagen (440 MB total, cabe sin problema).</p>
+</div></blockquote>
+</section>
+<hr class="docutils" />
+<section id="bonus-outliers-detectados-y-propuesta-de-manejo">
+<h2>Bonus — outliers detectados y propuesta de manejo<a class="headerlink" href="#bonus-outliers-detectados-y-propuesta-de-manejo" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Outlier</p></th>
+<th class="head text-right"><p>Cantidad</p></th>
+<th class="head"><p>Propuesta</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Imágenes con <code class="docutils literal notranslate"><span class="pre">num_cells</span> <span class="pre">≤</span> <span class="pre">8</span></code></p></td>
+<td class="text-right"><p>7 (5 cort + 1 astro + 1 cort)</p></td>
+<td><p><strong>Mantener</strong>: son válidas (<code class="docutils literal notranslate"><span class="pre">mask_area</span></code> normal), simplemente cultivos poco confluentes.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Imágenes con <code class="docutils literal notranslate"><span class="pre">num_cells</span> <span class="pre">&gt;</span> <span class="pre">600</span></code></p></td>
+<td class="text-right"><p>5 (todas shsy5y)</p></td>
+<td><p><strong>Mantener</strong> y registrar: pueden inflar la loss; con <code class="docutils literal notranslate"><span class="pre">WeightedRandomSampler</span></code> no son problema.</p></td>
+</tr>
+<tr class="row-even"><td><p>Anotaciones <code class="docutils literal notranslate"><span class="pre">mask_area</span> <span class="pre">&lt;</span> <span class="pre">50</span> <span class="pre">px²</span></code></p></td>
+<td class="text-right"><p>558 (0.76%)</p></td>
+<td><p><strong>Marcar para revisión visual</strong>; si tras revisar son artefactos de anotación, <strong>filtrarlas en train</strong> (no en val/test, para no falsear métricas).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">mask_area</span> <span class="pre">=</span> <span class="pre">0</span></code></p></td>
+<td class="text-right"><p>0</p></td>
+<td><p>Limpio.</p></td>
+</tr>
+<tr class="row-even"><td><p>Astro con <code class="docutils literal notranslate"><span class="pre">mask_area</span> <span class="pre">&gt;</span> <span class="pre">5</span> <span class="pre">000</span> <span class="pre">px²</span></code></p></td>
+<td class="text-right"><p>~30</p></td>
+<td><p>Probablemente células agrupadas anotadas como una sola; <strong>mantener</strong>, son distribución natural.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<hr class="docutils" />
+<section id="resumen-ejecutivo">
+<h2>Resumen ejecutivo<a class="headerlink" href="#resumen-ejecutivo" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Decisión</p></th>
+<th class="head"><p>Valor</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1. Resize</p></td>
+<td><p><strong>512×512</strong> (resize directo con distorsión 1.35×)</p></td>
+</tr>
+<tr class="row-odd"><td><p>2. Normalización</p></td>
+<td><p><strong>÷255 + mean/std del train</strong> (ImageNet si transfer learning)</p></td>
+</tr>
+<tr class="row-even"><td><p>3. Augmentación</p></td>
+<td><p>flips H+V + RandomRotate90 + ShiftScaleRotate suave + brightness/contrast ±0.15 + GaussNoise leve · <strong>sin elastic</strong></p></td>
+</tr>
+<tr class="row-odd"><td><p>4. Split + desbalance</p></td>
+<td><p><strong>70/15/15 estratificado por cell_type (seed 42)</strong> + class weights en la loss</p></td>
+</tr>
+<tr class="row-even"><td><p>5. Librería augmentación</p></td>
+<td><p><strong>Albumentations</strong></p></td>
+</tr>
+<tr class="row-odd"><td><p>6. Máscaras</p></td>
+<td><p><strong>decodificación RLE on-the-fly</strong> en <code class="docutils literal notranslate"><span class="pre">__getitem__</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+
+    <script type="text/x-thebe-config">
+    {
+        requestKernel: true,
+        binderOptions: {
+            repo: "binder-examples/jupyter-stacks-datascience",
+            ref: "master",
+        },
+        codeMirrorConfig: {
+            theme: "abcdef",
+            mode: "python"
+        },
+        kernelOptions: {
+            name: "python3",
+            path: "./results\segmentation"
+        },
+        predefinedOutput: true
+    }
+    </script>
+    <script>kernelName = 'python3'</script>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="../../notebooks/segmentation/01_eda_sartorius.html"
+       title="página anterior">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">anterior</p>
+        <p class="prev-next-title">Fase 1 — EDA del dataset Sartorius (Cell Instance Segmentation)</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="../../notebooks/segmentation/02_preprocesamiento_sartorius.html"
+       title="siguiente página">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">siguiente</p>
+        <p class="prev-next-title">Fase 2 — Preprocesamiento Sartorius (letterbox 512x512 + albumentations)</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contenido
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#cifras-de-referencia">Cifras de referencia</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#resize-target-512512">1. Resize target → <strong>512×512</strong></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#normalizacion-255-mean-std-del-train-imagenet-stats-si-transfer-learning">2. Normalización → <strong>÷255 + mean/std del train; ImageNet stats si transfer learning</strong></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#augmentacion-conservadora-valida-para-microscopia">3. Augmentación → conservadora, válida para microscopía</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#split-desbalance-train-val-test-70-15-15-estratificado-por-cell-type-class-weights">4. Split + desbalance → <strong>train/val/test 70/15/15 estratificado por cell_type + class weights</strong></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#libreria-de-augmentacion-albumentations">5. Librería de augmentación → <strong>Albumentations</strong></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mascaras-decodificar-rle-on-the-fly-en-getitem-con-cache-lru">6. Máscaras → <strong>decodificar RLE on-the-fly en <code class="docutils literal notranslate"><span class="pre">__getitem__</span></code>, con caché LRU</strong></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#bonus-outliers-detectados-y-propuesta-de-manejo">Bonus — outliers detectados y propuesta de manejo</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#resumen-ejecutivo">Resumen ejecutivo</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+Por Juan Andrés Ramos Cardona
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+<div class="extra_footer">
+  <p>Sección 11.20 — curso de Deep Learning del Dr. Lihki Rubio.</p>
+
+</div>
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

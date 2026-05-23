@@ -1,0 +1,890 @@
+
+<!DOCTYPE html>
+
+
+<html lang="es" data-content_root="../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Decisiones técnicas para Fase 3 — U-Net++ + Watershed (primer modelo) &#8212; Segmentación de células e interpretación de texto</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-thebe.css?v=4fa983c6" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="../../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="../../_static/documentation_options.js?v=78d55cf8"></script>
+    <script src="../../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>let toggleHintShow = 'Haz clic para mostrar';</script>
+    <script>let toggleHintHide = 'Haz clic para ocultar';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../../_static/togglebutton.js?v=b8b12719"></script>
+    <script src="../../_static/translations.js?v=d190bf04"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../_static/design-tabs.js?v=f930bc37"></script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script async="async" src="../../_static/sphinx-thebe.js?v=c100c467"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'results/segmentation/decisiones_fase3';</script>
+    <link rel="index" title="Índice" href="../../genindex.html" />
+    <link rel="search" title="Búsqueda" href="../../search.html" />
+    <link rel="next" title="Modelo 1 — U-Net++ con ResNet34 + Watershed (Sartorius) — versión binaria" href="../../notebooks/segmentation/03_unetpp_watershed.html" />
+    <link rel="prev" title="Fase 2 — Preprocesamiento Sartorius (letterbox 512x512 + albumentations)" href="../../notebooks/segmentation/02_preprocesamiento_sartorius.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="es"/>
+  <meta name="docsearch:version" content="" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Saltar al contenido principal</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Volver arriba</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Advertencia de versión"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../intro.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">Segmentación de células e interpretación de texto</p>
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Búsqueda" aria-label="Búsqueda" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Búsqueda</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../../intro.html">
+                    Segmentación de células e interpretación de texto
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Bloque 1 — Segmentación de imágenes (Sartorius)</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../notebooks/segmentation/01_eda_sartorius.html">1. EDA del dataset Sartorius</a></li>
+<li class="toctree-l1"><a class="reference internal" href="decisiones_fase2.html">2. Decisiones de preprocesamiento</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../notebooks/segmentation/02_preprocesamiento_sartorius.html">3. Pipeline de preprocesamiento</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">4. Decisiones de modelado</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../notebooks/segmentation/03_unetpp_watershed.html">5. Modelo 1 — U-Net++ + Watershed</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../notebooks/segmentation/04_maskrcnn_resnet50fpn.html">6. Modelo 2 — Mask R-CNN (ResNet50-FPN)</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/USUARIO/Proyecto3_deep" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Repositorio de origen"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/USUARIO/Proyecto3_deep/issues/new?title=Issue%20on%20page%20%2Fresults/segmentation/decisiones_fase3.html&body=Your%20issue%20content%20here." target="_blank"
+   class="btn btn-sm btn-source-issues-button dropdown-item"
+   title="Abrir un problema"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-lightbulb"></i>
+  </span>
+<span class="btn__text-container">Open issue</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Descarga esta pagina">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="../../_sources/results/segmentation/decisiones_fase3.md" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Descargar archivo fuente"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.md</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Imprimir en PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Modo de pantalla completa"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Tema" data-bs-title="Tema"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Claro"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Oscuro"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="Sistema"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Búsqueda" aria-label="Búsqueda" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Decisiones técnicas para Fase 3 — U-Net++ + Watershed (primer modelo)</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contenido </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#cifras-de-referencia">Cifras de referencia</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tarea-de-aprendizaje-multiclase-4-canales-3-cell-type-background">1. Tarea de aprendizaje → <strong>multiclase 4 canales (3 cell_type + background)</strong></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#libreria-segmentation-models-pytorch-smp">2. Librería → <strong><code class="docutils literal notranslate"><span class="pre">segmentation_models_pytorch</span></code> (smp)</strong></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#backbone-resnet34-pretrained-imagenet">3. Backbone → <strong>ResNet34 pretrained ImageNet</strong></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#loss-dice-crossentropy-suma-50-50-con-class-weights-inversos-a-la-frecuencia">4. Loss → <strong>Dice + CrossEntropy (suma 50/50) con class weights inversos a la frecuencia</strong></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#optimizador-lr-schedule-adamw-lr-1e-3-cosineannealinglr-sin-warm-restarts">5. Optimizador + LR schedule → <strong>AdamW lr=1e-3, CosineAnnealingLR sin warm restarts</strong></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#batch-size-epocas-donde-correr-colab-free-t4-batch-8-3040-epocas">6. Batch size + épocas + dónde correr → <strong>Colab Free (T4), batch 8, 30–40 épocas</strong></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#watershed-post-processing-sobre-mascara-binarizada-distance-transform">7. Watershed post-processing → <strong>sobre máscara binarizada + distance transform</strong></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#metricas-dice-global-dice-iou-por-cell-type-map-iou-0-50-9-por-cell-type-hausdorff-selectivo">8. Métricas → <strong>Dice global, Dice/IoU por cell_type, mAP @ IoU 0.5–0.9 por cell_type, Hausdorff selectivo</strong></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#resumen-ejecutivo-fase-3">Resumen ejecutivo Fase 3</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#red-flags">Red flags</a></li>
+</ul>
+</li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="decisiones-tecnicas-para-fase-3-u-net-watershed-primer-modelo">
+<h1>Decisiones técnicas para Fase 3 — U-Net++ + Watershed (primer modelo)<a class="headerlink" href="#decisiones-tecnicas-para-fase-3-u-net-watershed-primer-modelo" title="Link to this heading">#</a></h1>
+<p>Documento que fija las decisiones de modelado para el primer entrenamiento de segmentación sobre Sartorius. Todas justificadas con las cifras del preprocesamiento (<code class="docutils literal notranslate"><span class="pre">data/sartorius/processed/splits.csv</span></code>, <code class="docutils literal notranslate"><span class="pre">norm_stats.json</span></code>) y del EDA (<code class="docutils literal notranslate"><span class="pre">results/segmentation/eda_*.csv</span></code>).</p>
+<section id="cifras-de-referencia">
+<h2>Cifras de referencia<a class="headerlink" href="#cifras-de-referencia" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Concepto</p></th>
+<th class="head"><p>Valor</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Imágenes train / val / test</p></td>
+<td><p>424 / 91 / 91</p></td>
+</tr>
+<tr class="row-odd"><td><p>Estratificación preservada (astro / cort / shsy5y)</p></td>
+<td><p>21.7 / 52.8 / 25.5 (train), 20.9 / 52.7 / 26.4 (val), 22.0 / 52.7 / 25.3 (test)</p></td>
+</tr>
+<tr class="row-even"><td><p>Anotaciones totales</p></td>
+<td><p>73 027 (descartadas 558 por <code class="docutils literal notranslate"><span class="pre">mask_area</span> <span class="pre">&lt;</span> <span class="pre">50</span></code>)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Mediana células / imagen por clase (tras filtro)</p></td>
+<td><p>cort 30 · astro 73 · shsy5y 324</p></td>
+</tr>
+<tr class="row-even"><td><p>Mediana área celular</p></td>
+<td><p>shsy5y 193 · cort 208 · astro 665 px²</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">norm_stats</span></code> (entrenamiento)</p></td>
+<td><p>mean = 0.5018, std = 0.0541 (3 canales idénticos)</p></td>
+</tr>
+<tr class="row-even"><td><p>Resolución de entrada</p></td>
+<td><p>512×512 (letterbox de 704×520)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<blockquote>
+<div><p><strong>Nota sobre <code class="docutils literal notranslate"><span class="pre">norm_stats</span></code>:</strong> la std de <strong>0.054</strong> es muy baja porque las imágenes de phase contrast tienen intensidades concentradas en un rango muy estrecho (~110–150 sobre 0–255). Normalizar con esta std va a expandir la señal <strong>~18×</strong> en el dominio de la red — buena señal para optimización, pero hay que confirmar visualmente que no introduce inestabilidad.</p>
+</div></blockquote>
+</section>
+<hr class="docutils" />
+<section id="tarea-de-aprendizaje-multiclase-4-canales-3-cell-type-background">
+<h2>1. Tarea de aprendizaje → <strong>multiclase 4 canales (3 cell_type + background)</strong><a class="headerlink" href="#tarea-de-aprendizaje-multiclase-4-canales-3-cell-type-background" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Opción</p></th>
+<th class="head"><p>Pros</p></th>
+<th class="head"><p>Contras</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Binary fg/bg</p></td>
+<td><p>Más simple, una sola loss, balanceo más fácil</p></td>
+<td><p>Pierde la señal de cell_type, no permite mAP por clase</p></td>
+</tr>
+<tr class="row-odd"><td><p>Multiclase 3 cells + bg (softmax)</p></td>
+<td><p>Reporta mAP por cell_type (requerido por la sección 11.20.5.4)</p></td>
+<td><p>Loss ligeramente más compleja</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>El EDA muestra que <code class="docutils literal notranslate"><span class="pre">astro</span></code> es morfológicamente muy distinta (mediana de área 3× mayor) y que el desbalance entre clases es severo (shsy5y 71% de las anotaciones); usar 3 canales permite que la red aprenda esa estructura y que reportemos métricas por clase, requeridas para la rúbrica del proyecto.</p>
+<blockquote>
+<div><p><strong>Decisión:</strong> <strong>semantic segmentation multiclase</strong>, 4 canales de salida con <strong>softmax</strong> y argmax para predicción. El componente <em>instance</em> (separar células pegadas) se delega a Watershed (decisión 7). En las imágenes shsy5y con 500+ células pegadas, semantic + watershed es estándar y suficiente para la rúbrica; Mask R-CNN se evaluaría en una iteración posterior.</p>
+</div></blockquote>
+</section>
+<section id="libreria-segmentation-models-pytorch-smp">
+<h2>2. Librería → <strong><code class="docutils literal notranslate"><span class="pre">segmentation_models_pytorch</span></code> (smp)</strong><a class="headerlink" href="#libreria-segmentation-models-pytorch-smp" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><strong>Sí — smp</strong>: ofrece U-Net++ pre-implementado, soporta múltiples backbones con pesos ImageNet, API estable y muy usada en Kaggle de microscopía. Una línea: <code class="docutils literal notranslate"><span class="pre">smp.UnetPlusPlus(encoder_name=...,</span> <span class="pre">encoder_weights='imagenet',</span> <span class="pre">classes=4,</span> <span class="pre">activation=None)</span></code>.</p></li>
+<li><p><strong>No implementación manual</strong>: U-Net++ tiene 2 backbones × N decoder blocks; reimplementarlo es ~300 líneas con riesgo de bugs sutiles (skip connections, deep supervision). El proyecto entrega métricas, no la arquitectura.</p></li>
+</ul>
+<blockquote>
+<div><p><strong>Decisión:</strong> <strong><code class="docutils literal notranslate"><span class="pre">segmentation-models-pytorch</span></code></strong> (instalar en Fase 3: <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">segmentation-models-pytorch</span></code>). Arquitectura: <strong>U-Net++</strong> (<code class="docutils literal notranslate"><span class="pre">smp.UnetPlusPlus</span></code>).</p>
+</div></blockquote>
+</section>
+<section id="backbone-resnet34-pretrained-imagenet">
+<h2>3. Backbone → <strong>ResNet34 pretrained ImageNet</strong><a class="headerlink" href="#backbone-resnet34-pretrained-imagenet" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Backbone</p></th>
+<th class="head text-right"><p>Params encoder</p></th>
+<th class="head text-right"><p>Train time/epoch CPU (estimado, 424 imgs, batch 4)</p></th>
+<th class="head text-right"><p>Train time/epoch Colab T4</p></th>
+<th class="head"><p>Buena ImageNet?</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>ResNet18</p></td>
+<td class="text-right"><p>11.7 M</p></td>
+<td class="text-right"><p>~3–4 min</p></td>
+<td class="text-right"><p>~30–40 s</p></td>
+<td><p>sí</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>ResNet34</strong></p></td>
+<td class="text-right"><p><strong>21.3 M</strong></p></td>
+<td class="text-right"><p><strong>~5–7 min</strong></p></td>
+<td class="text-right"><p><strong>~50–70 s</strong></p></td>
+<td><p><strong>sí (estándar smp)</strong></p></td>
+</tr>
+<tr class="row-even"><td><p>ResNet50</p></td>
+<td class="text-right"><p>25.6 M</p></td>
+<td class="text-right"><p>~8–10 min</p></td>
+<td class="text-right"><p>~80 s</p></td>
+<td><p>sí, pero diminishing returns para 424 imgs</p></td>
+</tr>
+<tr class="row-odd"><td><p>EfficientNet-B0</p></td>
+<td class="text-right"><p>5.3 M</p></td>
+<td class="text-right"><p>~6 min</p></td>
+<td class="text-right"><p>~60 s</p></td>
+<td><p>sí, pero require <code class="docutils literal notranslate"><span class="pre">efficientnet_pytorch</span></code> y tuning de lr</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Con 424 imágenes (split de train), un encoder grande sobreajusta rápido. ResNet34 es el sweet spot: ~21 M params, pretrained funciona bien en grayscale-replicado-a-3 (smp soporta este caso nativamente), suficiente capacidad para 4 clases.</p>
+<blockquote>
+<div><p><strong>Decisión:</strong> <strong><code class="docutils literal notranslate"><span class="pre">encoder_name='resnet34'</span></code>, <code class="docutils literal notranslate"><span class="pre">encoder_weights='imagenet'</span></code></strong>.
+Las primeras 1–2 épocas: <strong>congelar encoder</strong> (<code class="docutils literal notranslate"><span class="pre">freeze_encoder=True</span></code> en smp o manual) y solo entrenar decoder; luego unfreeze para fine-tuning completo. Esto evita destruir los pesos preentrenados con gradientes ruidosos del decoder inicializado al azar.</p>
+</div></blockquote>
+<blockquote>
+<div><p>Cuando se usa <code class="docutils literal notranslate"><span class="pre">imagenet</span></code>, en el <code class="docutils literal notranslate"><span class="pre">SartoriusDataset</span></code> hay que pasar <code class="docutils literal notranslate"><span class="pre">normalize_mode='imagenet'</span></code> en lugar de <code class="docutils literal notranslate"><span class="pre">'train_stats'</span></code> (esto ya está soportado en el código de Fase 2).</p>
+</div></blockquote>
+</section>
+<section id="loss-dice-crossentropy-suma-50-50-con-class-weights-inversos-a-la-frecuencia">
+<h2>4. Loss → <strong>Dice + CrossEntropy (suma 50/50) con class weights inversos a la frecuencia</strong><a class="headerlink" href="#loss-dice-crossentropy-suma-50-50-con-class-weights-inversos-a-la-frecuencia" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Combinación</p></th>
+<th class="head"><p>Por qué</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Dice loss multiclase</strong></p></td>
+<td><p>Robusta al desbalance (mide overlap, no cuenta de píxeles); estándar en segmentación médica.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>+ CrossEntropy con weights</strong></p></td>
+<td><p>Suaviza gradientes cerca del óptimo (Dice da gradientes nulos cuando no hay overlap inicial); los weights corrigen el desbalance shsy5y vs astro vs cort.</p></td>
+</tr>
+<tr class="row-even"><td><p>Focal en lugar de CE</p></td>
+<td><p>Útil si CE no converge, pero añade tuning de <code class="docutils literal notranslate"><span class="pre">γ</span></code>. Lo dejo como plan B.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Class weights</strong> (inversos a la frecuencia de <strong>píxeles foreground</strong> en train, no a número de anotaciones):</p>
+<ul class="simple">
+<li><p>Frecuencia aprox. de píxeles fg por clase (≈ <code class="docutils literal notranslate"><span class="pre">num_anotaciones</span> <span class="pre">×</span> <span class="pre">mediana_area</span></code>):</p>
+<ul>
+<li><p>shsy5y: 36 600 × 193 ≈ 7.07 M px</p></li>
+<li><p>cort: 7 540 × 208 ≈ 1.57 M px</p></li>
+<li><p>astro: 7 360 × 665 ≈ 4.89 M px</p></li>
+<li><p>background: domina (~10 G px sobre 424 imgs de 512²)</p></li>
+</ul>
+</li>
+<li><p>Pesos sugeridos para CE (background, cort, shsy5y, astro): aproximadamente <code class="docutils literal notranslate"><span class="pre">(0.1,</span> <span class="pre">1.0,</span> <span class="pre">0.25,</span> <span class="pre">0.45)</span></code> (escala relativa, normalizar para que sumen 4).</p></li>
+</ul>
+<blockquote>
+<div><p><strong>Decisión:</strong> <strong><code class="docutils literal notranslate"><span class="pre">loss</span> <span class="pre">=</span> <span class="pre">0.5</span> <span class="pre">*</span> <span class="pre">DiceLoss(mode='multiclass')</span> <span class="pre">+</span> <span class="pre">0.5</span> <span class="pre">*</span> <span class="pre">CrossEntropyLoss(weight=class_weights)</span></code></strong>. Calcular <code class="docutils literal notranslate"><span class="pre">class_weights</span></code> empíricamente en la primera celda de Fase 3 leyendo las máscaras de train (ya en disco vía RLE).</p>
+</div></blockquote>
+</section>
+<section id="optimizador-lr-schedule-adamw-lr-1e-3-cosineannealinglr-sin-warm-restarts">
+<h2>5. Optimizador + LR schedule → <strong>AdamW lr=1e-3, CosineAnnealingLR sin warm restarts</strong><a class="headerlink" href="#optimizador-lr-schedule-adamw-lr-1e-3-cosineannealinglr-sin-warm-restarts" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><strong>AdamW</strong> con <code class="docutils literal notranslate"><span class="pre">weight_decay=1e-4</span></code>: estándar para segmentation_models_pytorch, robusto sin tunear.</p></li>
+<li><p><strong>lr inicial = 1e-3</strong> con encoder congelado las primeras 2 épocas, luego <code class="docutils literal notranslate"><span class="pre">1e-4</span></code> para fine-tuning con encoder descongelado (LR diferencial: encoder a <code class="docutils literal notranslate"><span class="pre">1e-4</span></code>, decoder a <code class="docutils literal notranslate"><span class="pre">1e-3</span></code> durante fine-tuning).</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">CosineAnnealingLR(T_max=epochs)</span></code></strong> desde el momento de descongelar el encoder; lleva el lr suavemente a cero al final del entrenamiento.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">ReduceLROnPlateau(patience=3)</span></code></strong> como alternativa más conservadora si Cosine resulta agresiva.</p></li>
+</ul>
+<blockquote>
+<div><p><strong>Decisión:</strong> <strong>AdamW (<code class="docutils literal notranslate"><span class="pre">lr=1e-3,</span> <span class="pre">weight_decay=1e-4</span></code>) + Cosine Annealing</strong>. Phase 1 (epochs 1–2) encoder congelado; Phase 2 (epochs 3–N) unfreeze con LR diferencial.</p>
+</div></blockquote>
+</section>
+<section id="batch-size-epocas-donde-correr-colab-free-t4-batch-8-3040-epocas">
+<h2>6. Batch size + épocas + dónde correr → <strong>Colab Free (T4), batch 8, 30–40 épocas</strong><a class="headerlink" href="#batch-size-epocas-donde-correr-colab-free-t4-batch-8-3040-epocas" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Entorno</p></th>
+<th class="head text-right"><p>Batch</p></th>
+<th class="head text-right"><p>Tiempo/época (412 imgs train)</p></th>
+<th class="head text-right"><p>30 épocas total</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Local CPU (i7/Ryzen 5 promedio)</p></td>
+<td class="text-right"><p>2–4</p></td>
+<td class="text-right"><p><strong>~5–8 min</strong></p></td>
+<td class="text-right"><p><strong>2.5–4 h</strong></p></td>
+</tr>
+<tr class="row-odd"><td><p>Local CPU agresivo (batch 4, 8 workers)</p></td>
+<td class="text-right"><p>4</p></td>
+<td class="text-right"><p>~4–6 min</p></td>
+<td class="text-right"><p>2–3 h</p></td>
+</tr>
+<tr class="row-even"><td><p>Colab Free T4 (GPU 16 GB)</p></td>
+<td class="text-right"><p><strong>8</strong></p></td>
+<td class="text-right"><p><strong>~50–80 s</strong></p></td>
+<td class="text-right"><p><strong>~30 min</strong></p></td>
+</tr>
+<tr class="row-odd"><td><p>Colab Pro / Kaggle P100</p></td>
+<td class="text-right"><p>16</p></td>
+<td class="text-right"><p>~30 s</p></td>
+<td class="text-right"><p>~15 min</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>CPU local <strong>no es viable</strong> para iteración: cada experimento toma ~3 h y typically se hacen 3–5 experimentos (cambiar loss, backbone, augmentation). Colab Free T4 reduce a ~30 min y permite iterar.</p>
+<blockquote>
+<div><p><strong>Decisión:</strong> <strong>Correr en Colab Free (T4)</strong>. Subir el notebook + los CSVs preprocesados a Drive, montar Drive, y leer las imágenes de Sartorius desde Drive (~131 MB). Batch size <strong>8</strong>, <strong>30 épocas</strong> baseline con early stopping (<code class="docutils literal notranslate"><span class="pre">patience=7</span></code> sobre val Dice).</p>
+</div></blockquote>
+<blockquote>
+<div><p>Si T4 no está disponible, alternar a Kaggle Kernels (P100, 30 h/semana gratis).</p>
+</div></blockquote>
+</section>
+<section id="watershed-post-processing-sobre-mascara-binarizada-distance-transform">
+<h2>7. Watershed post-processing → <strong>sobre máscara binarizada + distance transform</strong><a class="headerlink" href="#watershed-post-processing-sobre-mascara-binarizada-distance-transform" title="Link to this heading">#</a></h2>
+<p>Algoritmo (sobre la máscara binaria de cada cell_type por separado, después del argmax):</p>
+<ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">mask</span> <span class="pre">=</span> <span class="pre">pred_class</span> <span class="pre">==</span> <span class="pre">k</span></code> (binarizar para cell_type <code class="docutils literal notranslate"><span class="pre">k</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dist</span> <span class="pre">=</span> <span class="pre">cv2.distanceTransform(mask,</span> <span class="pre">cv2.DIST_L2,</span> <span class="pre">5)</span></code> — distancia al borde más cercano.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">markers</span> <span class="pre">=</span> <span class="pre">(dist</span> <span class="pre">&gt;</span> <span class="pre">min_distance).astype(np.int32)</span></code> — semillas en el centro de cada célula.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cv2.watershed(image_rgb,</span> <span class="pre">markers)</span></code> → instancias separadas.</p></li>
+</ol>
+<p><strong>Parámetros clave:</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parámetro</p></th>
+<th class="head text-right"><p>Valor inicial</p></th>
+<th class="head"><p>Justificación</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">prob_threshold</span></code> (binarizar pred multiclase)</p></td>
+<td class="text-right"><p>0.5 (softmax &gt; 0.5)</p></td>
+<td><p>Estándar. Ajustar en val si oversegmenta.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">min_distance</span></code> (umbral para semillas)</p></td>
+<td class="text-right"><p><strong>0.3 × radio mediano</strong></p></td>
+<td><p>shsy5y mediana 193 px² ⇒ radio ≈ 7.8 px ⇒ min_distance ≈ 2–3 px. astro ⇒ ~5 px.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cv2.distanceTransform</span></code> métrica</p></td>
+<td class="text-right"><p>L2 (Euclidiana)</p></td>
+<td><p>Mejor que L1 para células circulares.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Filtro de instancias finales</p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">area</span> <span class="pre">&lt;</span> <span class="pre">50</span> <span class="pre">px²</span></code> descarta</p></td>
+<td><p>Coherente con el filtro de entrenamiento (Fase 2).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<blockquote>
+<div><p><strong>Decisión:</strong> Watershed sobre <strong>máscara binarizada</strong> (no sobre probabilidad cruda) usando <code class="docutils literal notranslate"><span class="pre">cv2.distanceTransform</span></code> + thresholding adaptativo del marker por cell_type. Implementar en celda de post-proceso del notebook de inferencia.</p>
+</div></blockquote>
+<p>Alternativa más fuerte si Watershed no separa bien shsy5y aglomerada: cambiar a <strong><code class="docutils literal notranslate"><span class="pre">scipy.ndimage.label</span></code> + <code class="docutils literal notranslate"><span class="pre">skimage.segmentation.watershed</span></code></strong> que acepta probabilidad continua como elevation.</p>
+</section>
+<section id="metricas-dice-global-dice-iou-por-cell-type-map-iou-0-50-9-por-cell-type-hausdorff-selectivo">
+<h2>8. Métricas → <strong>Dice global, Dice/IoU por cell_type, mAP &#64; IoU 0.5–0.9 por cell_type, Hausdorff selectivo</strong><a class="headerlink" href="#metricas-dice-global-dice-iou-por-cell-type-map-iou-0-50-9-por-cell-type-hausdorff-selectivo" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Métrica</p></th>
+<th class="head"><p>Tipo</p></th>
+<th class="head"><p>Por qué</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Dice score global</strong> (todas las clases)</p></td>
+<td><p>semantic, escalar</p></td>
+<td><p>Resumen único, sirve para early stopping.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Dice / IoU por cell_type</strong></p></td>
+<td><p>semantic, 3 valores</p></td>
+<td><p>Detectar fallo en clase específica (astro/cort vs shsy5y). Crítico dado el desbalance.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>mAP &#64; IoU ∈ [0.5, 0.55, …, 0.9]</strong> por cell_type</p></td>
+<td><p>instance, 3 valores + global</p></td>
+<td><p>Es <strong>la métrica oficial de la competencia Sartorius</strong> y la que pide la sección 11.20.5.4 del PDF (compara componente conexa contra ground truth instance).</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>mAP global (mean over cell_types)</strong></p></td>
+<td><p>instance, escalar</p></td>
+<td><p>Tabla resumen comparable con benchmarks de Kaggle.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Hausdorff95 (selectivo)</strong></p></td>
+<td><p>semantic, 1 valor por clase</p></td>
+<td><p>Solo en val/test, no en cada época: detecta bordes mal segmentados (importante para astro que tiene formas irregulares).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<blockquote>
+<div><p><strong>Decisión:</strong> reportar las cinco. Early stopping sobre <strong>Dice global de val</strong>. Tabla final con todas las métricas en <code class="docutils literal notranslate"><span class="pre">results/segmentation/metrics_unetpp_resnet34_v1.csv</span></code> y figura de comparación por cell_type.</p>
+</div></blockquote>
+</section>
+<hr class="docutils" />
+<section id="resumen-ejecutivo-fase-3">
+<h2>Resumen ejecutivo Fase 3<a class="headerlink" href="#resumen-ejecutivo-fase-3" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>Decisión</p></th>
+<th class="head"><p>Valor elegido</p></th>
+<th class="head"><p>Razón en 1 línea</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td><p>Tarea</p></td>
+<td><p><strong>Multiclase 4 canales (3 cells + bg, softmax)</strong></p></td>
+<td><p>Permite mAP por cell_type que pide la rúbrica.</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>Librería</p></td>
+<td><p><strong><code class="docutils literal notranslate"><span class="pre">segmentation_models_pytorch</span></code></strong></p></td>
+<td><p>U-Net++ pre-implementado con encoders ImageNet, estándar Kaggle.</p></td>
+</tr>
+<tr class="row-even"><td><p>3</p></td>
+<td><p>Backbone</p></td>
+<td><p><strong>ResNet34 pretrained ImageNet</strong>, encoder congelado 2 épocas + unfreeze</p></td>
+<td><p>Sweet spot capacidad/sobreajuste para 424 imágenes.</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>Loss</p></td>
+<td><p><strong>0.5 · DiceLoss + 0.5 · CE(weights=inverse_freq)</strong></p></td>
+<td><p>Dice robusta al desbalance, CE da gradientes suaves; weights por clase de píxeles.</p></td>
+</tr>
+<tr class="row-even"><td><p>5</p></td>
+<td><p>Optimizador</p></td>
+<td><p><strong>AdamW lr 1e-3 + CosineAnnealing</strong>, LR diferencial al unfreeze</p></td>
+<td><p>Default robusto para smp.</p></td>
+</tr>
+<tr class="row-odd"><td><p>6</p></td>
+<td><p>Batch + entorno</p></td>
+<td><p><strong>Colab Free T4, batch 8, 30 ep + early stop pat 7</strong></p></td>
+<td><p>CPU local toma 3 h/experimento, no permite iterar.</p></td>
+</tr>
+<tr class="row-even"><td><p>7</p></td>
+<td><p>Watershed</p></td>
+<td><p><strong>Sobre máscara binarizada + distanceTransform L2, min_distance ≈ 2–5 px</strong></p></td>
+<td><p>Estándar OpenCV, parámetro por cell_type según radio mediano.</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p>Métricas</p></td>
+<td><p><strong>Dice global · Dice/IoU por cell_type · mAP&#64;[0.5,0.9] por clase · Hausdorff95 selectivo</strong></p></td>
+<td><p>mAP es métrica oficial Sartorius; resto detectan fallos por clase.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<section id="red-flags">
+<h3>Red flags<a class="headerlink" href="#red-flags" title="Link to this heading">#</a></h3>
+<ol class="arabic simple">
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">std</span> <span class="pre">=</span> <span class="pre">0.054</span></code> muy baja.</strong> Normalizar con esta std va a <strong>escalar la señal ~18×</strong> vs ImageNet (donde std≈0.22). Si se entrena from scratch con <code class="docutils literal notranslate"><span class="pre">normalize_mode='train_stats'</span></code> esto está bien; pero si se usa <strong>encoder pretrained ImageNet</strong> hay que usar <strong><code class="docutils literal notranslate"><span class="pre">normalize_mode='imagenet'</span></code></strong> (mean/std de ImageNet), no <code class="docutils literal notranslate"><span class="pre">train_stats</span></code>, para que el encoder vea valores en el rango que aprendió. Confirmar en Fase 3.</p></li>
+<li><p><strong>Datos limitados (424 train).</strong> Con sólo 424 imágenes y 3 cell_types muy desbalanceados, hay riesgo real de overfitting. La augmentación de Fase 2 ayuda, pero conviene tener <strong>early stopping agresivo</strong> y <strong>monitorear val por separado por cell_type</strong>.</p></li>
+<li><p><strong>Imágenes con &lt; 5 células filtradas:</strong> 2 casos extremos (<code class="docutils literal notranslate"><span class="pre">eec79772cb99</span></code> con 4 células reales en train, <code class="docutils literal notranslate"><span class="pre">e92c56871769</span></code> con 4 en val). No degradan el batch (batch_size 8 promedia) pero conviene tenerlas registradas.</p></li>
+<li><p><strong>shsy5y aglomerado (25 imágenes con &gt;500 células).</strong> Watershed con <code class="docutils literal notranslate"><span class="pre">min_distance</span></code> fijo va a fallar aquí. Plan B: distance transform adaptativo por imagen, o cambiar a Mask R-CNN solo para shsy5y en una iteración posterior.</p></li>
+<li><p><strong>Colab Free puede expulsar sesiones &gt;12 h o si la GPU está congestionada.</strong> Guardar checkpoints cada época en Drive y poder reanudar.</p></li>
+</ol>
+</section>
+</section>
+</section>
+
+    <script type="text/x-thebe-config">
+    {
+        requestKernel: true,
+        binderOptions: {
+            repo: "binder-examples/jupyter-stacks-datascience",
+            ref: "master",
+        },
+        codeMirrorConfig: {
+            theme: "abcdef",
+            mode: "python"
+        },
+        kernelOptions: {
+            name: "python3",
+            path: "./results\segmentation"
+        },
+        predefinedOutput: true
+    }
+    </script>
+    <script>kernelName = 'python3'</script>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="../../notebooks/segmentation/02_preprocesamiento_sartorius.html"
+       title="página anterior">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">anterior</p>
+        <p class="prev-next-title">Fase 2 — Preprocesamiento Sartorius (letterbox 512x512 + albumentations)</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="../../notebooks/segmentation/03_unetpp_watershed.html"
+       title="siguiente página">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">siguiente</p>
+        <p class="prev-next-title">Modelo 1 — U-Net++ con ResNet34 + Watershed (Sartorius) — <strong>versión binaria</strong></p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contenido
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#cifras-de-referencia">Cifras de referencia</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tarea-de-aprendizaje-multiclase-4-canales-3-cell-type-background">1. Tarea de aprendizaje → <strong>multiclase 4 canales (3 cell_type + background)</strong></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#libreria-segmentation-models-pytorch-smp">2. Librería → <strong><code class="docutils literal notranslate"><span class="pre">segmentation_models_pytorch</span></code> (smp)</strong></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#backbone-resnet34-pretrained-imagenet">3. Backbone → <strong>ResNet34 pretrained ImageNet</strong></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#loss-dice-crossentropy-suma-50-50-con-class-weights-inversos-a-la-frecuencia">4. Loss → <strong>Dice + CrossEntropy (suma 50/50) con class weights inversos a la frecuencia</strong></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#optimizador-lr-schedule-adamw-lr-1e-3-cosineannealinglr-sin-warm-restarts">5. Optimizador + LR schedule → <strong>AdamW lr=1e-3, CosineAnnealingLR sin warm restarts</strong></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#batch-size-epocas-donde-correr-colab-free-t4-batch-8-3040-epocas">6. Batch size + épocas + dónde correr → <strong>Colab Free (T4), batch 8, 30–40 épocas</strong></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#watershed-post-processing-sobre-mascara-binarizada-distance-transform">7. Watershed post-processing → <strong>sobre máscara binarizada + distance transform</strong></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#metricas-dice-global-dice-iou-por-cell-type-map-iou-0-50-9-por-cell-type-hausdorff-selectivo">8. Métricas → <strong>Dice global, Dice/IoU por cell_type, mAP @ IoU 0.5–0.9 por cell_type, Hausdorff selectivo</strong></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#resumen-ejecutivo-fase-3">Resumen ejecutivo Fase 3</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#red-flags">Red flags</a></li>
+</ul>
+</li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+Por Juan Andrés Ramos Cardona
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+<div class="extra_footer">
+  <p>Sección 11.20 — curso de Deep Learning del Dr. Lihki Rubio.</p>
+
+</div>
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>
