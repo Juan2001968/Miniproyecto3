@@ -1,0 +1,117 @@
+# ---------------------------------------------------------------
+# Python
+# ---------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+*.egg
+pip-wheel-metadata/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+.python-version
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# ---------------------------------------------------------------
+# Jupyter / IPython
+# ---------------------------------------------------------------
+.ipynb_checkpoints/
+*-checkpoint.ipynb
+.jupyter/
+profile_default/
+ipython_config.py
+
+# ---------------------------------------------------------------
+# Editores / IDEs / SO
+# ---------------------------------------------------------------
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------------------------------------------------------------
+# Datos: NUNCA versionar (se regeneran desde Kaggle + notebooks 01/02).
+# Mantener solo los .gitkeep para que la estructura sobreviva en repo.
+# ---------------------------------------------------------------
+data/**
+!data/
+!data/sartorius/
+!data/sartorius/raw/
+!data/sartorius/raw/.gitkeep
+!data/sartorius/processed/
+!data/sartorius/processed/.gitkeep
+!data/jarvis/
+!data/jarvis/raw/
+!data/jarvis/raw/.gitkeep
+!data/jarvis/processed/
+!data/jarvis/processed/.gitkeep
+
+# Artefactos serializados de modelos (pueden aparecer en cualquier carpeta)
+*.joblib
+*.keras
+*.h5
+*.pkl
+*.pth
+*.pt
+
+# ---------------------------------------------------------------
+# figures/ y results/: SÍ se versionan (PNGs, CSVs, .md)
+# ---------------------------------------------------------------
+# (no se ignora — sin reglas que los bloqueen)
+
+# ---------------------------------------------------------------
+# Material del curso (no versionar PDFs)
+# ---------------------------------------------------------------
+docs/*.pdf
+
+# ---------------------------------------------------------------
+# Archive: estructura sí, binarios pesados no
+# ---------------------------------------------------------------
+archive/**/data/raw/*
+archive/**/data/processed/*
+archive/**/models/**/*.keras
+archive/**/models/**/*.joblib
+archive/**/figures/*.png
+
+# ---------------------------------------------------------------
+# Credenciales
+# ---------------------------------------------------------------
+kaggle.json
+.env
+*.key
+*.pem
+
+# ---------------------------------------------------------------
+# Claude Code state (no versionar)
+# ---------------------------------------------------------------
+.claude/
+
+# ---------------------------------------------------------------
+# Jupyter Book (output del build, no se versiona)
+# ---------------------------------------------------------------
+_build/
+
+# ---------------------------------------------------------------
+# Caches
+# ---------------------------------------------------------------
+app/__pycache__/
+**/__pycache__/
+notebooks/.ipynb_checkpoints/
+**/.ipynb_checkpoints/

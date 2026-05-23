@@ -1,0 +1,42 @@
+# ====================================================================
+# Tabla de contenido del Jupyter Book
+# Doc: https://jupyterbook.org/en/stable/structure/toc.html
+# Las rutas son relativas a la raíz del proyecto y SIN extensión.
+# ====================================================================
+
+format: jb-book
+root: intro
+
+parts:
+
+  - caption: "Bloque 1 — Segmentación de imágenes (Sartorius)"
+    chapters:
+      - file: notebooks/segmentation/01_eda_sartorius
+        title: "1. EDA del dataset Sartorius"
+
+      - file: results/segmentation/decisiones_fase2
+        title: "2. Decisiones de preprocesamiento"
+
+      - file: notebooks/segmentation/02_preprocesamiento_sartorius
+        title: "3. Pipeline de preprocesamiento"
+
+      - file: results/segmentation/decisiones_fase3
+        title: "4. Decisiones de modelado"
+
+      - file: notebooks/segmentation/03_unetpp_watershed
+        title: "5. Modelo 1 — U-Net++ + Watershed"
+
+      - file: notebooks/segmentation/04_maskrcnn_resnet50fpn
+        title: "6. Modelo 2 — Mask R-CNN (ResNet50-FPN)"
+
+  # Cuando arranquen los bloques 2 y 3, descomenta y añade los archivos:
+  #
+  # - caption: "Bloque 2 — NLP (Jarvis Calling)"
+  #   chapters:
+  #     - file: notebooks/nlp/01_eda_jarvis
+  #     - file: notebooks/nlp/02_preprocesamiento_jarvis
+  #     - file: notebooks/nlp/03_modelo_nlp
+  #
+  # - caption: "Bloque 3 — MLOps"
+  #   chapters:
+  #     - file: app/README

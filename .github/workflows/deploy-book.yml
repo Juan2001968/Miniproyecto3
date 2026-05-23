@@ -1,0 +1,46 @@
+name: deploy-book
+
+on:
+  # Construye y despliega el libro en cada push a main
+  push:
+    branches: [main]
+
+  # También permite lanzarlo manualmente desde la pestaña Actions
+  workflow_dispatch: {}
+
+# Permisos requeridos por peaceiris/actions-gh-pages
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install Jupyter Book
+        # Solo lo necesario para construir el libro. Como execute_notebooks: 'off',
+        # NO hace falta instalar torch / smp / albumentations en el runner.
+        run: |
+          python -m pip install --upgrade pip
+          pip install "jupyter-book>=1.0" "sphinx-book-theme" "myst-nb"
+
+      - name: Build the book
+        run: |
+          jupyter-book build .
+
+      - name: Deploy to gh-pages branch
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./_build/html
+          publish_branch: gh-pages
+          force_orphan: true

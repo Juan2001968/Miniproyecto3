@@ -1,0 +1,8 @@
+metric,value,reference_pdf
+MAE,11.74281052925142,11.3706
+MSE,468.58533935147835,
+RMSE,21.6468320858152,
+R2,0.9464662768676518,0.9959
+val_loss_best_scaled,0.0118,0.0114
+best_epoch,5.0,107.0
+total_epochs_trained,15.0,120.0

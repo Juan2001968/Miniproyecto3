@@ -1,0 +1,84 @@
+# ====================================================================
+# Jupyter Book — configuración
+# Doc: https://jupyterbook.org/en/stable/customize/config.html
+# ====================================================================
+
+title: "Segmentación de células e interpretación de texto"
+author: "Juan Andrés Ramos Cardona"
+copyright: "2026"
+logo: ""  # opcional: ruta a un PNG/SVG si quieres logo en la sidebar
+
+# Información del libro
+description: >-
+  Proyecto Integrador de Aprendizaje Automático — Sección 11.20 del curso
+  de Deep Learning del Dr. Lihki Rubio. Tres bloques: segmentación de imágenes
+  biomédicas (Sartorius), NLP (Jarvis Calling), y MLOps básico (FastAPI + Docker).
+
+# ----- Ejecución de notebooks --------------------------------------------------
+# 'off' = no re-ejecutar, usar los outputs que ya están en el .ipynb.
+# Esto es crítico: los notebooks 03 y 04 corren en Colab T4 con la GPU; los
+# pre-ejecutas ahí y subes el .ipynb con sus outputs. El builder solo renderiza.
+execute:
+  execute_notebooks: "off"
+
+# ----- Apariencia HTML ---------------------------------------------------------
+html:
+  favicon: ""
+  use_issues_button: true
+  use_repository_button: true
+  use_edit_page_button: false
+  home_page_in_navbar: true
+  baseurl: ""              # se completa automático en GitHub Pages
+  extra_footer: |
+    <p>Sección 11.20 — curso de Deep Learning del Dr. Lihki Rubio.</p>
+
+# ----- Botones para abrir notebooks --------------------------------------------
+launch_buttons:
+  notebook_interface: "classic"
+  binderhub_url: ""
+  colab_url: "https://colab.research.google.com"  # 03 y 04 están pensados para Colab
+
+# ----- Repo (rellena tu URL al hacer push) ------------------------------------
+repository:
+  url: "https://github.com/USUARIO/Proyecto3_deep"
+  branch: "main"
+
+# ----- Sphinx / MyST -----------------------------------------------------------
+parse:
+  myst_enable_extensions:
+    - colon_fence       # bloques ::: tip / ::: warning
+    - dollarmath        # $ \LaTeX $ inline
+    - amsmath
+    - deflist
+    - tasklist
+
+sphinx:
+  config:
+    html_theme: sphinx_book_theme
+    html_show_copyright: true
+    language: es
+    nb_execution_show_tb: true
+    bibtex_reference_style: author_year
+    # No abortar el build si una celda falla — útil si Colab dejó algún output incompleto
+    nb_execution_allow_errors: true
+
+# ----- LaTeX / PDF (opcional, no se construye por defecto) --------------------
+latex:
+  latex_documents:
+    targetname: book.tex
+
+# ----- Inclusiones y exclusiones ----------------------------------------------
+# Evitar que Sphinx escanee el repo entero (sería lento y daría warnings)
+exclude_patterns:
+  - "_build"
+  - "Thumbs.db"
+  - ".DS_Store"
+  - "**.ipynb_checkpoints"
+  - ".venv"
+  - "archive"
+  - "data"
+  - "models"
+  - "app"
+  - "Dockerfile"
+  - "requirements.txt"
+  - "README.md"
